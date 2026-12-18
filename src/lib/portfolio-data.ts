@@ -26,7 +26,7 @@ export const projects: Project[] = [
     links: [
       {
         label: "Play Live",
-        href: "https://chesstatic.official-mohar-d.workers.dev/",
+        href: "https://chesstatic.mohar7.workers.dev/",
         external: true,
       },
     ],

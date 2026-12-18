@@ -18,6 +18,20 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    title: "Chesstatic",
+    description:
+      "Browser-only chess app: play Stockfish at adjustable strength or face a friend on the same board, then review any game with unlimited free analysis that runs entirely in your browser. React + Stockfish WASM, shipped as a static site on Cloudflare Workers.",
+    tags: ["React", "Stockfish", "WASM", "Chess", "Cloudflare"],
+    badge: "NEW",
+    links: [
+      {
+        label: "Play Live",
+        href: "https://chesstatic.official-mohar-d.workers.dev/",
+        external: true,
+      },
+    ],
+  },
+  {
     title: "Stampede",
     description:
       "Open-source control plane for AI coding-agent fleets. A Go control plane owns an append-only session log, the job queue, usage/cost tracking and approval-gated shipping; a TypeScript harness runs the plan → edit → test → iterate loop; every task gets its own isolated E2B sandbox. REST + SSE between dashboard and control plane, and the whole stack deploys on free tiers with no credit card.",

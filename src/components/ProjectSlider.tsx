@@ -35,29 +35,34 @@ export default function ProjectSlider({ projects }: { projects: Project[] }) {
   };
 
   const arrow =
-    "flex h-7 w-7 items-center justify-center rounded-full border border-foreground/20 font-mono text-sm text-foreground/60 transition-colors duration-150 hover:border-foreground/50 hover:text-foreground disabled:opacity-25 disabled:hover:border-foreground/20 disabled:hover:text-foreground/60";
+    "hard-btn flex h-8 w-8 items-center justify-center font-mono text-sm disabled:pointer-events-none disabled:opacity-30";
 
   return (
     <div className="mt-6">
-      <div className="mx-auto flex max-w-[680px] items-center justify-end gap-1.5 px-5 sm:px-8 md:px-10">
-        <button
-          type="button"
-          onClick={() => step(-1)}
-          disabled={atStart}
-          aria-label="Previous projects"
-          className={arrow}
-        >
-          ←
-        </button>
-        <button
-          type="button"
-          onClick={() => step(1)}
-          disabled={atEnd}
-          aria-label="Next projects"
-          className={arrow}
-        >
-          →
-        </button>
+      <div className="mx-auto flex max-w-[680px] items-center justify-between gap-3 px-5 sm:px-8 md:px-10">
+        <span className="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-foreground/60">
+          Scroll the shelf →
+        </span>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => step(-1)}
+            disabled={atStart}
+            aria-label="Previous projects"
+            className={arrow}
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            onClick={() => step(1)}
+            disabled={atEnd}
+            aria-label="Next projects"
+            className={arrow}
+          >
+            →
+          </button>
+        </div>
       </div>
 
       <div
@@ -66,7 +71,7 @@ export default function ProjectSlider({ projects }: { projects: Project[] }) {
         role="region"
         aria-label="Projects"
         tabIndex={0}
-        className="no-scrollbar project-track mt-2 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1"
+        className="no-scrollbar project-track mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
       >
         {projects.map((project) => (
           <a
@@ -75,32 +80,27 @@ export default function ProjectSlider({ projects }: { projects: Project[] }) {
             href={project.links[0].href}
             target="_blank"
             rel="noreferrer"
-            className="group flex w-[var(--card-w)] shrink-0 snap-center flex-col rounded-lg border border-foreground/15 p-5 transition-colors duration-150 hover:border-foreground/40 hover:bg-foreground/[0.03]"
+            className="hard-card group flex w-[var(--card-w)] shrink-0 snap-center flex-col p-5"
           >
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <h3 className="text-[1.05rem] sm:text-[1.1rem] font-bold leading-snug group-hover:underline decoration-1 underline-offset-4">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <h3 className="text-[1.05rem] font-bold leading-snug group-hover:underline decoration-2 underline-offset-4 sm:text-[1.12rem]">
                 {project.title}
               </h3>
               {project.badge && (
-                <span className="font-mono text-[0.6rem] uppercase tracking-widest px-1.5 py-0.5 rounded border border-foreground/15 text-foreground/50">
-                  {project.badge.toLowerCase()}
-                </span>
+                <span className="tag-ink tag-ink-inv">{project.badge.toLowerCase()}</span>
               )}
             </div>
-            <p className="mt-2 text-[0.95rem] leading-[1.6] text-foreground/70">
+            <p className="mt-2.5 text-[0.92rem] leading-[1.62] text-foreground/75">
               {project.description}
             </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-4 flex flex-wrap gap-1.5">
               {project.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="font-mono text-[0.6rem] uppercase tracking-widest px-1.5 py-0.5 rounded border border-foreground/15 text-foreground/50"
-                >
+                <span key={tag} className="tag-ink">
                   {tag}
                 </span>
               ))}
             </div>
-            <p className="mt-auto pt-3 font-mono text-sm text-foreground/50">
+            <p className="mt-auto pt-4 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-foreground/60">
               ↗ {project.links[0].label.toLowerCase()}
             </p>
           </a>

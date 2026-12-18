@@ -23,11 +23,16 @@ export default function NavBar() {
         ? "experiments"
         : links[0].id
   );
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (pathname !== "/") return;
     let raf = 0;
     const update = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+
+      if (pathname !== "/") return;
       const line = window.innerHeight * 0.4;
       let current = links[0].id;
       for (const { id } of links) {
@@ -54,38 +59,53 @@ export default function NavBar() {
   return (
     <nav
       aria-label="Section navigation"
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6"
+      className="fixed inset-x-0 top-0 z-50 flex h-[var(--nav-h)] items-center gap-3 border-b-2 border-foreground bg-foreground px-3 text-background sm:gap-5 sm:px-6"
     >
-      <ul className="pointer-events-auto flex items-center gap-1 rounded-full border border-black/10 bg-foreground px-2 py-1.5 text-background shadow-lg shadow-black/20 sm:gap-1.5 sm:px-3">
-        {links.map((link, i) => (
-          <li key={link.id} className="flex items-center">
-            {i > 0 && (
-              <span aria-hidden className="mx-0.5 text-background/30">
-                /
-              </span>
-            )}
-            <a
-              href={link.page ? `/${link.id}` : `${pathname === "/" ? "" : "/"}#${link.id}`}
-              aria-label={link.name}
-              aria-current={active === link.id ? "true" : undefined}
-              className={`rounded-full px-2 py-1 font-mono text-[0.65rem] uppercase tracking-widest transition-colors duration-150 sm:px-2.5 sm:text-[0.7rem] ${
-                active === link.id
-                  ? "bg-background text-foreground"
-                  : "hover:bg-background hover:text-foreground"
-              }`}
-            >
-              {link.num}
-              <span className="hidden sm:inline"> {link.name}</span>
-            </a>
-          </li>
-        ))}
-        <li className="ml-1.5 flex items-center sm:ml-2.5">
-          <span aria-hidden className="mx-0.5 text-background/30 sm:mx-1">
-            /
-          </span>
-          <ThemeToggle />
-        </li>
+      <a
+        href="/"
+        aria-label="Mohar Das — home"
+        className="flex flex-none items-center gap-2.5 no-underline"
+      >
+        <b className="bg-background px-2 py-0.5 font-mono text-[0.82rem] font-bold tracking-wide text-foreground">
+          MD
+        </b>
+        <span className="hidden font-mono text-[0.6rem] font-semibold uppercase tracking-[0.18em] sm:inline">
+          Mohar Das
+        </span>
+      </a>
+
+      <ul className="ml-auto flex items-center gap-0.5">
+        {links.map((link) => {
+          const isActive = active === link.id;
+          return (
+            <li key={link.id}>
+              <a
+                href={link.page ? `/${link.id}` : `${pathname === "/" ? "" : "/"}#${link.id}`}
+                aria-label={link.name}
+                aria-current={isActive ? "true" : undefined}
+                className={`block border-[1.5px] px-1.5 py-1.5 font-mono text-[0.6rem] uppercase tracking-[0.08em] transition-colors duration-150 sm:px-2.5 sm:text-[0.64rem] ${
+                  isActive
+                    ? "border-background bg-background font-bold text-foreground"
+                    : "border-transparent text-background/60 hover:border-background/40 hover:text-background"
+                }`}
+              >
+                {link.num}
+                <span className="hidden md:inline"> {link.name}</span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
+
+      <div className="ml-0.5 flex items-center sm:ml-1">
+        <ThemeToggle />
+      </div>
+
+      <div
+        aria-hidden
+        className="absolute inset-x-0 -bottom-[2px] h-[3px] bg-background"
+        style={{ width: `${progress}%` }}
+      />
     </nav>
   );
 }

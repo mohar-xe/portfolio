@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import AtomizerViewer from "@/components/AtomizerViewer";
 import NavBar from "@/components/NavBar";
+import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "paragraphs to atomic facts | mohar@portfolio",
@@ -8,27 +9,30 @@ export const metadata: Metadata = {
     "Turning LiveLaw legal-news paragraphs into atomic legal propositions — a three-stage pipeline, a merged check/split/fill loop, and a stage-1-only version that does the whole job in one call, each with a manual check of every fact the model produced",
 };
 
-const ink =
-  "underline decoration-1 underline-offset-4 transition-colors duration-150 hover:bg-foreground hover:text-background";
-
 export default function LegalAtomizerPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <main className="flex-1 w-full mx-auto px-5 sm:px-8 md:px-10 py-16 sm:py-20 md:py-24 max-w-[1200px]">
-        <p className="font-mono text-sm sm:text-base text-foreground/70 mb-16 sm:mb-20 tracking-tight">
-          {">_ "}mohar@portfolio:~/experiments/legal-atomizer$
-        </p>
+    <div className="flex min-h-screen flex-col">
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pt-10 sm:px-8 sm:pt-14 md:px-10">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="kicker">
+            <i />
+            Paragraphs → atomic facts
+          </span>
+          <span className="font-mono text-[0.62rem] tracking-tight text-foreground/55">
+            {">_ "}mohar@portfolio:~/experiments/legal-atomizer$
+          </span>
+        </div>
 
-        <p className="mb-6">
-          <a href="/experiments" className={ink}>
+        <p className="mt-10 mb-6 font-mono text-[0.64rem] uppercase tracking-[0.1em] text-foreground/60">
+          <a href="/experiments" className="ink-link">
             ← all experiments
           </a>
         </p>
 
-        <h1 className="text-[2.5rem] sm:text-[3rem] md:text-[3.5rem] font-black leading-[1.1] tracking-[-0.01em]">
-          paragraphs to atomic facts<span className="text-foreground">.</span>
+        <h1 className="font-display text-[clamp(2.1rem,7.6vw,4.1rem)] uppercase leading-[0.95]">
+          paragraphs to atomic facts<span>.</span>
         </h1>
-        <p className="text-lg sm:text-xl leading-[1.65] mt-5 text-foreground/80">
+        <p className="mt-5 max-w-[68ch] text-[1.05rem] leading-[1.68] text-foreground/85 sm:text-[1.12rem]">
           Splitting LiveLaw legal-news paragraphs into atomic, standalone legal propositions.
           Three configurations, toggled below: a three-stage pipeline; a merged stage that
           answers atomicity, support and coverage in one call and repeats until it stops making
@@ -40,12 +44,7 @@ export default function LegalAtomizerPage() {
         <AtomizerViewer />
       </main>
 
-      <footer className="w-full border-t border-foreground/10 mt-auto pb-24 sm:pb-28">
-        <div className="max-w-[1200px] w-full mx-auto px-5 sm:px-8 md:px-10 py-8 sm:py-10 flex justify-center">
-          <p className="text-sm text-foreground/50">© 2026 mohar das</p>
-        </div>
-      </footer>
-
+      <SiteFooter width="max-w-[1200px]" />
       <NavBar />
     </div>
   );

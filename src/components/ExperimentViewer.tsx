@@ -309,10 +309,10 @@ export default function ExperimentViewer({ data }: { data: Sample[] }) {
           <button
             key={s.sampleId}
             onClick={() => setSelected(i)}
-            className={`font-mono text-xs sm:text-sm px-3 py-1.5 rounded-full border transition-colors duration-150 ${
+            className={`hard-btn font-mono text-[0.68rem] uppercase tracking-[0.08em] px-3 py-1.5 ${
               i === selected
                 ? "bg-foreground text-background border-foreground"
-                : "border-foreground/20 hover:border-foreground/50"
+                : ""
             }`}
           >
             {s.sampleId.replace("_", " ")}
@@ -324,10 +324,10 @@ export default function ExperimentViewer({ data }: { data: Sample[] }) {
       <div className="flex items-center gap-4 mb-4">
         <button
           onClick={() => setShowHighlights(!showHighlights)}
-          className={`font-mono text-[0.65rem] uppercase tracking-widest px-3 py-1.5 rounded-full border transition-colors duration-150 ${
+          className={`hard-btn font-mono text-[0.65rem] uppercase tracking-widest px-3 py-1.5 ${
             showHighlights
               ? "bg-foreground text-background border-foreground"
-              : "border-foreground/20 hover:border-foreground/50"
+              : ""
           }`}
         >
           {showHighlights ? "Highlights on" : "Highlights off"}

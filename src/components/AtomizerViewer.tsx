@@ -212,10 +212,10 @@ function RunToggle({ runId, onChange }: { runId: RunId; onChange: (id: RunId) =>
                 (id === "amr" && !RUNS.amr)
               }
               aria-pressed={runId === id}
-              className={`font-mono text-xs sm:text-sm px-3 py-1.5 rounded-full border transition-colors duration-150 disabled:opacity-30 disabled:cursor-not-allowed ${
+              className={`hard-btn font-mono text-[0.68rem] uppercase tracking-[0.08em] px-3 py-1.5 disabled:opacity-30 disabled:cursor-not-allowed ${
                 runId === id
                   ? "bg-foreground text-background border-foreground"
-                  : "border-foreground/20 hover:border-foreground/50"
+                  : ""
               }`}
             >
               {RUN_META[id].name}
@@ -238,7 +238,7 @@ function StageColumns({ paragraph, runId }: { paragraph: AtomizerParagraph; runI
   if (runId === "amr") {
     return (
       <section className="mb-12">
-        <h2 className="text-[1.6rem] sm:text-[1.75rem] md:text-[2rem] font-black leading-tight mb-1">
+        <h2 className="font-display text-[clamp(1.5rem,4vw,2rem)] uppercase leading-[1.05] mb-2">
           the graph, one paragraph
         </h2>
         <p className="text-lg sm:text-xl leading-[1.65] text-foreground/80 mb-6">
@@ -265,7 +265,7 @@ function StageColumns({ paragraph, runId }: { paragraph: AtomizerParagraph; runI
   if (runId === "stage1") {
     return (
       <section className="mb-12">
-        <h2 className="text-[1.6rem] sm:text-[1.75rem] md:text-[2rem] font-black leading-tight mb-1">
+        <h2 className="font-display text-[clamp(1.5rem,4vw,2rem)] uppercase leading-[1.05] mb-2">
           stage 1, one paragraph
         </h2>
         <div className="flex flex-col">
@@ -283,7 +283,7 @@ function StageColumns({ paragraph, runId }: { paragraph: AtomizerParagraph; runI
   }
   return (
     <section className="mb-12">
-      <h2 className="text-[1.6rem] sm:text-[1.75rem] md:text-[2rem] font-black leading-tight mb-1">
+      <h2 className="font-display text-[clamp(1.5rem,4vw,2rem)] uppercase leading-[1.05] mb-2">
         {merged ? "the merged loop, one paragraph" : "the three stages, one paragraph"}
       </h2>
       <p className="text-lg sm:text-xl leading-[1.65] text-foreground/80 mb-6">
@@ -358,7 +358,7 @@ function StageColumns({ paragraph, runId }: { paragraph: AtomizerParagraph; runI
 function Ablation({ run, runId }: { run: AtomizerRun; runId: RunId }) {
   return (
     <section className="mb-12">
-      <h2 className="text-[1.6rem] sm:text-[1.75rem] md:text-[2rem] font-black leading-tight mb-1">
+      <h2 className="font-display text-[clamp(1.5rem,4vw,2rem)] uppercase leading-[1.05] mb-2">
         call ablation
       </h2>
       <p className="text-lg sm:text-xl leading-[1.65] text-foreground/80 mb-6">
@@ -439,7 +439,7 @@ function SourceParagraphs({ run, runId, other, selected, onSelect }: {
         : RUN_META.merged.name;
   return (
     <section className="mb-12">
-      <h2 className="text-[1.6rem] sm:text-[1.75rem] md:text-[2rem] font-black leading-tight mb-4">
+      <h2 className="font-display text-[clamp(1.5rem,4vw,2rem)] uppercase leading-[1.05] mb-4">
         the original paragraph
       </h2>
       <div className="flex flex-wrap gap-2 mb-4">
@@ -458,10 +458,10 @@ function SourceParagraphs({ run, runId, other, selected, onSelect }: {
                     ? `${item.final.length} facts, ${itemDiff.leftOnly} not in the other run, ${itemDiff.rightOnly} the other way`
                     : `${item.final.length} facts, same claims in both runs`
               }
-              className={`font-mono text-xs sm:text-sm px-3 py-1.5 rounded-full border transition-colors duration-150 ${
+              className={`hard-btn font-mono text-[0.68rem] uppercase tracking-[0.08em] px-3 py-1.5 ${
                 index === selected
                   ? "bg-foreground text-background border-foreground"
-                  : "border-foreground/20 hover:border-foreground/50"
+                  : ""
               }`}
             >
               p{item.id}
@@ -478,7 +478,7 @@ function SourceParagraphs({ run, runId, other, selected, onSelect }: {
           );
         })}
       </div>
-      <div className="rounded-lg border border-foreground/50 bg-foreground/[0.03] p-3">
+      <div className="hard-card p-4">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1">
           <span className="font-mono text-xs text-foreground/50">p{current.id}</span>
           <span className="font-mono text-[0.65rem] text-foreground/50">

@@ -36,7 +36,7 @@ export default function Mermaid({ chart }: { chart: string }) {
 
   if (failed) {
     return (
-      <pre className="overflow-x-auto border border-foreground/15 bg-foreground/[0.04] p-4 mt-5 font-mono text-sm sm:text-base leading-relaxed text-foreground/60">
+      <pre className="hard-card overflow-x-auto p-4 mt-5 font-mono text-sm sm:text-base leading-relaxed text-foreground/60">
         {chart}
       </pre>
     );

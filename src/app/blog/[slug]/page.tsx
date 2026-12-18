@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import { getPost, posts } from "@/lib/blog-data";
 import Mermaid from "@/components/Mermaid";
 import NavBar from "@/components/NavBar";
+import SiteFooter from "@/components/SiteFooter";
 
 export function generateStaticParams() {
   return posts.length > 0
@@ -24,21 +25,21 @@ export async function generateMetadata({
   return { title: `${post.title} | mohar@portfolio` };
 }
 
-const ink =
-  "underline decoration-1 underline-offset-4 transition-colors duration-150 hover:bg-foreground hover:text-background";
+const ink = "ink-link";
 
 const prose = {
-  p: "mt-5 text-lg sm:text-xl leading-[1.65] text-foreground/90 first:mt-0",
-  h2: "text-[1.4rem] sm:text-[1.5rem] font-black leading-tight mt-12 mb-2",
-  h3: "text-[1.15rem] sm:text-[1.25rem] font-black leading-tight mt-8 mb-1",
-  ul: "list-disc pl-6 mt-5 space-y-2 text-lg sm:text-xl leading-[1.65] text-foreground/90",
-  ol: "list-decimal pl-6 mt-5 space-y-2 text-lg sm:text-xl leading-[1.65] text-foreground/90",
-  li: "marker:text-foreground/50",
-  blockquote: "border-l-2 border-foreground/30 pl-4 italic text-foreground/80 mt-5",
-  pre: "overflow-x-auto border border-foreground/15 bg-foreground/[0.04] p-4 mt-5 font-mono text-sm sm:text-base leading-relaxed [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit",
-  code: "font-mono text-[0.9em] bg-foreground/10 px-1 py-0.5",
-  img: "max-w-full mt-5",
-  hr: "border-foreground/15 mt-10",
+  p: "mt-5 text-[1.05rem] sm:text-[1.12rem] leading-[1.7] text-foreground/90 first:mt-0",
+  h2: "font-display text-[clamp(1.5rem,4vw,2rem)] uppercase leading-[1.05] mt-12 mb-2",
+  h3: "font-mono text-[0.72rem] font-bold uppercase tracking-[0.2em] border-b-2 border-foreground pb-2 mt-10 mb-4",
+  ul: "list-disc pl-6 mt-5 space-y-2 text-[1.05rem] sm:text-[1.12rem] leading-[1.7] text-foreground/90 marker:text-foreground/40",
+  ol: "list-decimal pl-6 mt-5 space-y-2 text-[1.05rem] sm:text-[1.12rem] leading-[1.7] text-foreground/90 marker:text-foreground/40",
+  li: "",
+  blockquote:
+    "mt-6 border-2 border-foreground border-l-[10px] bg-foreground px-5 py-4 font-mono text-[0.92rem] font-bold leading-relaxed text-background shadow-[6px_6px_0_var(--hard-shadow)]",
+  pre: "hard-card mt-6 overflow-x-auto p-4 font-mono text-[0.82rem] sm:text-sm leading-relaxed [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:whitespace-pre",
+  code: "border border-foreground/30 bg-foreground/[0.07] px-1.5 py-0.5 font-mono text-[0.82em] whitespace-nowrap",
+  img: "mt-5 max-w-full border-2 border-foreground",
+  hr: "mt-10 border-0 border-t-2 border-foreground",
 } as const;
 
 export default async function PostPage({
@@ -61,26 +62,23 @@ export default async function PostPage({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <main className="flex-1 max-w-[680px] w-full mx-auto px-5 sm:px-8 md:px-10 py-16 sm:py-20 md:py-24">
-        <p className="font-mono text-sm sm:text-base text-foreground/70 mb-16 sm:mb-20 tracking-tight">
-          {">_ "}mohar@portfolio:~/blog/{post.slug}$
-        </p>
-
-        <p className="font-mono text-sm sm:text-base text-foreground/60 mb-6">
+    <div className="flex min-h-screen flex-col">
+      <main className="mx-auto w-full max-w-[680px] flex-1 px-5 pt-10 sm:px-8 sm:pt-14 md:px-10">
+        <p className="mb-10 font-mono text-[0.64rem] uppercase tracking-[0.1em] text-foreground/60">
           <a href="/blog" className={ink}>
             ← all posts
           </a>
         </p>
 
-        <h1 className="text-[2rem] sm:text-[2.5rem] md:text-[2.75rem] font-black leading-[1.1] tracking-[-0.01em]">
+        <p className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.26em] text-foreground/60">
+          {post.date} <span className="opacity-50">⏵</span> {post.readTime}
+        </p>
+        <h1 className="mt-3 font-display text-[clamp(1.9rem,5.5vw,3rem)] uppercase leading-[1.02]">
           {post.title}
         </h1>
-        <p className="font-mono text-sm sm:text-base text-foreground/60 mt-4">
-          {post.date} ⏵ {post.readTime}
-        </p>
+        <div className="mt-6 h-[3px] w-full bg-foreground" />
 
-        <div className="mt-10">
+        <div className="mt-9">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
@@ -117,17 +115,21 @@ export default async function PostPage({
                 </a>
               ),
               table: ({ children }) => (
-                <div className="overflow-x-auto mt-5">
-                  <table className="w-full text-left border-collapse font-mono text-sm sm:text-base">
+                <div className="hard-card mt-6 overflow-x-auto">
+                  <table className="w-full border-collapse text-left font-mono text-[0.78rem] sm:text-sm">
                     {children}
                   </table>
                 </div>
               ),
               th: ({ children }) => (
-                <th className="border-b border-foreground/30 px-2 py-1 font-black">{children}</th>
+                <th className="border-b-2 border-foreground bg-foreground px-3 py-2 font-bold uppercase tracking-[0.1em] text-background">
+                  {children}
+                </th>
               ),
               td: ({ children }) => (
-                <td className="border-b border-foreground/10 px-2 py-1 align-top">{children}</td>
+                <td className="border-b border-foreground/20 px-3 py-2 align-top">
+                  {children}
+                </td>
               ),
             }}
           >
@@ -136,12 +138,7 @@ export default async function PostPage({
         </div>
       </main>
 
-      <footer className="w-full border-t border-foreground/10 mt-auto pb-24 sm:pb-28">
-        <div className="max-w-[680px] w-full mx-auto px-5 sm:px-8 md:px-10 py-8 sm:py-10 flex justify-center">
-          <p className="text-sm text-foreground/50">© 2026 mohar das</p>
-        </div>
-      </footer>
-
+      <SiteFooter />
       <NavBar />
     </div>
   );

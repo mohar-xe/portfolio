@@ -53,6 +53,9 @@ button{font-family:var(--mono);cursor:pointer;background:none;border:none;color:
 /* ================= NAV ================= */
 .nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:200;background:var(--ink);color:var(--paper);
   display:flex;align-items:center;gap:18px;padding:0 clamp(12px,2.5vw,28px);border-bottom:2px solid var(--ink)}
+.back-link{display:inline-flex;align-items:center;gap:6px;flex:none;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-decoration:none;color:var(--paper);border:1.5px solid var(--paper);padding:7px 12px;transition:.15s;white-space:nowrap}
+.back-link:hover{background:var(--paper);color:var(--ink)}
+.back-link:active{transform:translate(1px,1px)}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex:none}
 .brand b{font-family:var(--mono);font-weight:700;font-size:15px;background:var(--paper);color:var(--ink);padding:3px 8px;letter-spacing:.02em}
 .brand span{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;font-weight:600}
@@ -70,6 +73,7 @@ button{font-family:var(--mono);cursor:pointer;background:none;border:none;color:
 .prog{position:absolute;left:0;bottom:-2px;height:3px;background:var(--paper);width:0%;transition:width .12s linear}
 @media (max-width:1150px){.era-links{display:none}.nav-right{margin-left:auto}}
 @media (max-width:640px){.brand span{display:none}.nav-fig{display:none}}
+@media (max-width:520px){.nav{gap:8px;padding:0 10px}.back-word{display:none}.brand b{font-size:13px;padding:3px 6px}.nav-right{gap:6px;margin-left:auto}.nbtn{font-size:10px;letter-spacing:.08em;padding:6px 8px}}
 /* ================= INDEX OVERLAY ================= */
 .idx{position:fixed;inset:0;z-index:400;background:var(--paper);display:none;flex-direction:column}
 .idx.open{display:flex}
@@ -306,6 +310,7 @@ noscript .ns{display:block;background:var(--ink);color:var(--paper);font-family:
 
 <!-- ============ NAV ============ -->
 <header class="nav">
+  <a class="back-link" href="/blog" aria-label="Back to all posts" title="Back to all posts"><span aria-hidden="true">←</span><span class="back-word">ALL POSTS</span></a>
   <a class="brand" href="#top" aria-label="Twelve Models, One Direction — top"><b>12→1</b><span>TWELVE MODELS, ONE DIRECTION</span></a>
   <nav class="era-links" aria-label="Eras">
     <a href="#era-2019" data-era="2019">2019</a>

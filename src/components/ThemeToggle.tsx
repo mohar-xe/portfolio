@@ -15,7 +15,7 @@ function SunIcon() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="h-4 w-4 shrink-0"
+      className="h-3.5 w-3.5 shrink-0"
       aria-hidden
     >
       <circle cx="12" cy="12" r="4" />
@@ -33,7 +33,7 @@ function MoonIcon() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="h-4 w-4 shrink-0"
+      className="h-3.5 w-3.5 shrink-0"
       aria-hidden
     >
       <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
@@ -79,12 +79,12 @@ export default function ThemeToggle() {
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="flex items-center gap-1.5 rounded-full border border-background/30 px-2.5 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-widest transition-colors duration-150 hover:bg-background hover:text-foreground"
+      className="flex items-center gap-1.5 border-[1.5px] border-background/70 px-2 py-1.5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.12em] transition-colors duration-150 hover:border-background hover:bg-background hover:text-foreground active:translate-x-px active:translate-y-px"
     >
       <span aria-hidden className="flex items-center">
         {isDark ? <SunIcon /> : <MoonIcon />}
       </span>
-      {isDark ? "dark" : "light"}
+      <span className="hidden sm:inline">{isDark ? "dark" : "light"}</span>
     </button>
   );
 }

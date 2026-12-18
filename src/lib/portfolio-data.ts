@@ -13,6 +13,7 @@ export interface Project {
   description: string;
   tags: string[];
   badge?: string;
+  ctaPrimary?: boolean;
   links: ProjectLink[];
 }
 
@@ -23,6 +24,7 @@ export const projects: Project[] = [
       "Browser-only chess app: play Stockfish at adjustable strength or face a friend on the same board, then review any game with unlimited free analysis that runs entirely in your browser. React + Stockfish WASM, shipped as a static site on Cloudflare Workers.",
     tags: ["React", "Stockfish", "WASM", "Chess", "Cloudflare"],
     badge: "NEW",
+    ctaPrimary: true,
     links: [
       {
         label: "Play Live",

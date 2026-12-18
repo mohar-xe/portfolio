@@ -100,9 +100,15 @@ export default function ProjectSlider({ projects }: { projects: Project[] }) {
                 </span>
               ))}
             </div>
-            <p className="mt-auto pt-4 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-foreground/60">
-              ↗ {project.links[0].label.toLowerCase()}
-            </p>
+            {project.ctaPrimary ? (
+              <span className="hard-btn mt-auto inline-flex items-center justify-center gap-2 self-stretch bg-foreground px-4 py-2.5 text-center font-mono text-[0.78rem] font-bold uppercase tracking-[0.14em] text-background group-hover:bg-background group-hover:text-foreground">
+                ▶ {project.links[0].label.toLowerCase()}
+              </span>
+            ) : (
+              <p className="mt-auto pt-4 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-foreground/60">
+                ↗ {project.links[0].label.toLowerCase()}
+              </p>
+            )}
           </a>
         ))}
       </div>

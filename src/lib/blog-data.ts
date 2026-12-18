@@ -8,6 +8,7 @@ export interface Post {
   readTime: string;
   excerpt: string;
   content: string;
+  embed?: string;
 }
 
 const CONTENT_DIR = path.join(process.cwd(), "content/blog");
@@ -40,6 +41,7 @@ function loadPost(slug: string): Post | undefined {
     readTime: meta.readTime ?? "",
     excerpt: meta.excerpt ?? "",
     content: body,
+    embed: meta.embed,
   };
 }
 

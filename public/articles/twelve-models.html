@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Twelve Models, One Direction — BART (2019) → Qwen4 (2026)</title>
+<meta name="description" content="A technical history of the open LLM architecture: the twelve models whose choices became defaults. Scrollytelling with live architectural diagrams.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230d0c0a'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='28' font-weight='bold' fill='%23edeae2' text-anchor='middle'%3E12%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__renderMath&&window.__renderMath()"></script>
+<style>
+:root{
+  --ink:#0d0c0a; --ink2:#26241f; --paper:#edeae2; --paper2:#e3e0d6; --card:#f6f4ed;
+  --mut:#6f6c63; --line:#c9c5b9; --panel:#0b0b0a; --panel2:#141310; --pline:#3b3931;
+  --pfg:#f2efe7; --pmut:#93908a; --ease:cubic-bezier(.22,.9,.24,1);
+  --nav:56px; --panelH:54vh; --anchor:calc(var(--nav) + 20px);
+  --disp:'Archivo Black',Impact,'Arial Black',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --body:'Space Grotesk',system-ui,Helvetica,Arial,sans-serif;
+}
+@media (max-width:980px){ :root{ --nav:52px; --anchor:calc(var(--nav) + var(--panelH) + 14px); } }
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important} }
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.72;padding-top:var(--nav);overflow-x:hidden;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;background-position:center top;}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 0%,rgba(237,234,226,.92) 40%,rgba(237,234,226,.55) 100%)}
+body::after{content:"";position:fixed;inset:-40px;z-index:600;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");}
+body.lock{overflow:hidden}
+::selection{background:var(--ink);color:var(--paper)}
+.stage ::selection{background:var(--pfg);color:var(--panel)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.stage :focus-visible,.idx :focus-visible{outline-color:var(--pfg)}
+/* ------- scrollbars: artifact's own language ------- */
+*{scrollbar-width:thin;scrollbar-color:var(--ink) var(--paper2)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--paper2);border-left:2px solid var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--ink);border:2px solid var(--paper2)}
+::-webkit-scrollbar-thumb:hover{background:var(--ink2);border-color:var(--paper)}
+::-webkit-scrollbar-corner{background:var(--paper2)}
+.eq::-webkit-scrollbar,.twrap::-webkit-scrollbar{height:10px}
+.eq::-webkit-scrollbar-track,.twrap::-webkit-scrollbar-track{border-left:none;border-top:2px solid var(--ink)}
+a{color:inherit}
+button{font-family:var(--mono);cursor:pointer;background:none;border:none;color:inherit}
+[data-jump]{cursor:pointer}
+[id]{scroll-margin-top:var(--anchor)}
+/* ================= NAV ================= */
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:200;background:var(--ink);color:var(--paper);
+  display:flex;align-items:center;gap:18px;padding:0 clamp(12px,2.5vw,28px);border-bottom:2px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex:none}
+.brand b{font-family:var(--mono);font-weight:700;font-size:15px;background:var(--paper);color:var(--ink);padding:3px 8px;letter-spacing:.02em}
+.brand span{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;font-weight:600}
+.era-links{display:flex;gap:2px;margin-left:auto}
+.era-links a{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-decoration:none;padding:7px 11px;border:1.5px solid transparent;color:var(--pmut);transition:.18s}
+.era-links a:hover{color:var(--paper);border-color:var(--pline)}
+.era-links a.on{background:var(--paper);color:var(--ink);font-weight:700}
+.nav-right{display:flex;align-items:center;gap:10px;margin-left:8px}
+.nbtn{font-size:10.5px;font-weight:700;letter-spacing:.12em;border:1.5px solid var(--paper);padding:7px 12px;color:var(--paper);transition:.15s;white-space:nowrap}
+.nbtn:hover{background:var(--paper);color:var(--ink)}
+.nbtn:active{transform:translate(1px,1px)}
+.nbtn[aria-pressed="false"]{border-color:var(--pline);color:var(--pmut)}
+.nav-fig{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--pmut);min-width:96px;text-align:right}
+.nav-fig b{color:var(--paper)}
+.prog{position:absolute;left:0;bottom:-2px;height:3px;background:var(--paper);width:0%;transition:width .12s linear}
+@media (max-width:1150px){.era-links{display:none}.nav-right{margin-left:auto}}
+@media (max-width:640px){.brand span{display:none}.nav-fig{display:none}}
+/* ================= INDEX OVERLAY ================= */
+.idx{position:fixed;inset:0;z-index:400;background:var(--paper);display:none;flex-direction:column}
+.idx.open{display:flex}
+.idx-head{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,48px);border-bottom:3px solid var(--ink);background:var(--paper)}
+.idx-head h2{font-family:var(--disp);font-size:clamp(22px,3.4vw,36px);letter-spacing:.01em}
+.idx-close{font-size:13px;font-weight:700;border:2px solid var(--ink);padding:10px 16px;letter-spacing:.1em;background:var(--paper);box-shadow:5px 5px 0 var(--ink);transition:.12s}
+.idx-close:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.idx-close:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.idx-list{overflow-y:auto;flex:1;padding:0 clamp(16px,4vw,48px) 60px}
+.idx-row{display:grid;grid-template-columns:70px minmax(140px,1.1fr) 90px minmax(120px,.9fr) minmax(160px,1.6fr);gap:16px;align-items:center;width:100%;text-align:left;padding:16px 10px;border-bottom:2px solid var(--ink);transition:.12s;font-family:var(--body)}
+.idx-row:hover{background:var(--ink);color:var(--paper)}
+.idx-row:hover .ir-note,.idx-row:hover .ir-par{color:var(--paper)}
+.ir-n{font-family:var(--disp);font-size:26px}
+.ir-name{font-weight:700;font-size:16px;letter-spacing:.01em}
+.ir-year,.ir-par{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+.ir-note{font-family:var(--mono);font-size:10.5px;color:var(--mut);letter-spacing:.03em;line-height:1.5}
+.ir-par{color:var(--mut)}
+@media (max-width:760px){.idx-row{grid-template-columns:48px 1fr 76px}.ir-par,.ir-note{display:none}.ir-n{font-size:20px}}
+/* ================= HERO ================= */
+.hero{position:relative;z-index:1;min-height:calc(100svh - var(--nav));display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vw,72px) clamp(16px,4.5vw,64px) 120px;overflow:hidden;border-bottom:3px solid var(--ink)}
+.hero-wm{position:absolute;right:-2vw;top:4%;font-family:var(--disp);font-size:clamp(160px,30vw,460px);line-height:1;color:transparent;-webkit-text-stroke:2px var(--ink);opacity:.08;pointer-events:none;user-select:none}
+.kick{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.22em;border:2px solid var(--ink);padding:8px 14px;background:var(--card);width:max-content;max-width:100%}
+.kick i{width:9px;height:9px;background:var(--ink);display:inline-block;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.hero h1{font-family:var(--disp);font-size:clamp(46px,9.2vw,132px);line-height:.96;letter-spacing:-.005em;margin:26px 0 10px;text-transform:uppercase}
+.hline{display:block;overflow:hidden}
+.hline>span{display:inline-block;transform:translateY(110%);animation:rise .9s var(--ease) forwards}
+.hline:nth-child(2)>span{animation-delay:.12s}
+.hline:nth-child(3)>span{animation-delay:.24s}
+.hline:nth-child(4)>span{animation-delay:.36s}
+@keyframes rise{to{transform:none}}
+.outline{color:transparent;-webkit-text-stroke:2.5px var(--ink)}
+@supports not (-webkit-text-stroke:1px black){.outline{color:var(--ink)}}
+.hero-sub{font-family:var(--mono);font-size:clamp(12px,1.4vw,15px);letter-spacing:.06em;max-width:760px;margin:18px 0 30px;color:var(--ink2);opacity:0;animation:fadein .8s .55s forwards}
+@keyframes fadein{to{opacity:1}}
+.hero-meta{display:flex;flex-wrap:wrap;border:2px solid var(--ink);width:max-content;max-width:100%;background:var(--card);opacity:0;animation:fadein .8s .7s forwards}
+.hm{padding:12px 20px;border-right:2px solid var(--ink);font-family:var(--mono)}
+.hm:last-child{border-right:none}
+.hm b{display:block;font-size:19px;font-weight:700}
+.hm span{font-size:9.5px;letter-spacing:.18em;color:var(--mut)}
+.hero-cta{display:flex;gap:16px;margin-top:34px;flex-wrap:wrap;opacity:0;animation:fadein .8s .85s forwards}
+.btn{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.14em;padding:15px 24px;border:2px solid var(--ink);background:var(--card);color:var(--ink);text-decoration:none;box-shadow:6px 6px 0 var(--ink);transition:.13s;display:inline-block}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.inv{background:var(--ink);color:var(--paper)}
+.scrollcue{position:absolute;bottom:26px;left:clamp(16px,4.5vw,64px);font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;display:flex;align-items:center;gap:12px;color:var(--mut)}
+.scrollcue b{display:inline-block;animation:bob 1.5s ease-in-out infinite;font-size:15px;color:var(--ink)}
+@keyframes bob{50%{transform:translateY(6px)}}
+/* marquee */
+.mq{background:var(--ink);color:var(--paper);border-bottom:3px solid var(--ink);overflow:hidden;position:relative;z-index:1}
+.mq-track{display:flex;width:max-content;animation:mq 30s linear infinite}
+.mq:hover .mq-track{animation-play-state:paused}
+.mq-track span{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.18em;padding:13px 0;white-space:nowrap}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* ================= SCROLLY ================= */
+.scrolly{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,42vw,640px);gap:clamp(24px,3.4vw,56px);max-width:1760px;margin:0 auto;padding:0 clamp(14px,3.4vw,52px)}
+.article{grid-column:1;grid-row:1;min-width:0;padding:70px 0 40px;max-width:820px}
+.stage-col{grid-column:2;grid-row:1;min-width:0}
+.stage{position:sticky;top:calc(var(--nav) + 18px);height:calc(100vh - var(--nav) - 36px);height:calc(100svh - var(--nav) - 36px);background:var(--panel);color:var(--pfg);border:2px solid var(--ink);box-shadow:12px 12px 0 rgba(13,12,10,.18);display:flex;flex-direction:column;overflow:hidden}
+.stage::before,.stage::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--pmut);z-index:5;pointer-events:none}
+.stage::before{top:6px;left:6px;border-right:none;border-bottom:none}
+.stage::after{bottom:6px;right:6px;border-left:none;border-top:none}
+.stage-head{padding:14px 18px 12px;border-bottom:1.5px solid var(--pline);flex:none;background:var(--panel)}
+.sh-top{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--pmut)}
+#shFig{background:var(--pfg);color:var(--panel);font-weight:700;padding:2px 7px;font-size:10.5px}
+#shYear{border:1px solid var(--pline);padding:2px 7px}
+#expandBtn{margin-left:auto;border:1.5px solid var(--pline);color:var(--pfg);width:28px;height:24px;font-size:12px;line-height:1;transition:.15s}
+#expandBtn:hover{background:var(--pfg);color:var(--panel);border-color:var(--pfg)}
+#shName{font-family:var(--disp);font-size:clamp(17px,1.7vw,24px);letter-spacing:.02em;margin:8px 0 4px;min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shSpec{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--pmut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-phase{display:flex;align-items:center;gap:10px;margin-top:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em}
+#shPhase{color:var(--pfg);font-weight:700;flex:none}
+#shDots{display:flex;gap:4px;flex:none}
+#shDots i{width:7px;height:7px;border:1px solid var(--pmut);display:block}
+#shDots i.on{background:var(--pfg);border-color:var(--pfg)}
+#shTitle{color:var(--pmut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-svg{flex:1;position:relative;min-height:0;background:
+  radial-gradient(rgba(242,239,231,.07) 1px,transparent 1.4px);background-size:26px 26px;background-position:center}
+.stage-svg::after{content:"";position:absolute;left:0;right:0;height:110px;top:-15%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(242,239,231,.05),transparent);animation:scan 8s linear infinite}
+@keyframes scan{from{top:-18%}to{top:112%}}
+.stage-svg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage-foot{flex:none;border-top:1.5px solid var(--pline);padding:10px 14px 12px;background:var(--panel)}
+#minimap{display:flex;gap:5px}
+#minimap button{flex:1;height:26px;border:1.5px solid var(--pline);color:var(--pmut);font-size:9px;font-weight:600;letter-spacing:.05em;transition:.15s;padding:0}
+#minimap button:hover{border-color:var(--pfg);color:var(--pfg)}
+#minimap button.range{background:var(--panel2);color:var(--pfg);border-color:var(--pmut)}
+#minimap button.cur{background:var(--pfg);color:var(--panel);border-color:var(--pfg);font-weight:700}
+#shCap{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--pmut);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-col.expanded .stage{position:fixed;inset:var(--nav) 0 0 0;height:auto;z-index:300;box-shadow:none;border:none;border-top:2px solid var(--ink)}
+/* ------- SVG scene language ------- */
+svg text{font-family:var(--mono);fill:var(--pfg);dominant-baseline:middle}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.05em}
+.lbl2{font-size:10.5px;fill:var(--pmut);letter-spacing:.04em}
+.tiny{font-size:9.5px;fill:var(--pmut)}
+.bigtxt{font-family:var(--disp);letter-spacing:.02em}
+.gnum{font-family:var(--disp);font-size:118px;fill:#171613;letter-spacing:0}
+.nr{fill:#12110f;stroke:var(--pfg);stroke-width:1.5}
+.box.inv .nr,.inv>rect,rect.inv{fill:var(--pfg);stroke:var(--pfg)}
+.box.inv text,.chip.inv text{fill:var(--panel)}
+.box.ghost .nr{fill:none;stroke:var(--pmut);stroke-dasharray:4 4}
+.box.ghost text{fill:var(--pmut)}
+.chip rect{fill:#12110f;stroke:var(--pfg);stroke-width:1.3}
+.chip.inv rect{fill:var(--pfg)}
+.chip text{font-size:10px;font-weight:600;letter-spacing:.06em}
+.chip.dim rect{stroke:var(--pline)}.chip.dim text{fill:var(--pmut)}
+.edge{stroke:var(--pfg);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+.edge.dim{stroke:#5b584f;marker-end:url(#ahd)}
+.edge.na{marker-end:none}
+.edge.dash{stroke-dasharray:4 4}
+.edge.thick{stroke-width:2.6}
+.flow{stroke-dasharray:7 6}
+.scene.active .flow{animation:dash 1.05s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.scene.active .pulse{animation:pulse 2.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.sl{fill:#12110f;stroke:var(--pfg);stroke-width:1.3}
+.sl.inv{fill:var(--pfg)}
+.sl.hatch{fill:url(#hp)}
+.sl.dim{stroke:#4c4a42;fill:#0f0e0c}
+.ex{fill:#12110f;stroke:#4c4a42;stroke-width:1}
+.ex.on{fill:var(--pfg);stroke:var(--pfg)}
+.dockr{fill:#0e0d0b;stroke:var(--pline);stroke-width:1.5}
+.frame{fill:none;stroke:var(--pmut);stroke-width:1.4}
+.frame.dash{stroke-dasharray:5 5}
+.winframe{fill:none;stroke:var(--pfg);stroke-width:3.5}
+.hatchr{fill:url(#hp);stroke:var(--pfg);stroke-width:1.3}
+.grow{transform:scaleX(0);transform-origin:left center;transform-box:fill-box}
+.d.on .grow{transform:scaleX(1);transition:transform .95s var(--ease) .25s}
+.rot{transform-box:fill-box;transform-origin:center}
+.scene.active .rotA{animation:spin 6s linear infinite}
+.scene.active .rotB{animation:spin 9s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scene{opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s .5s}
+.scene.active{opacity:1;visibility:visible;transform:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.d{opacity:0;transform:translateY(10px);transition:opacity .55s var(--ease) calc(var(--i,0)*80ms),transform .55s var(--ease) calc(var(--i,0)*80ms)}
+.d.on{opacity:1;transform:none}
+svg [data-jump]{cursor:pointer}
+svg [data-jump]:hover rect{stroke-width:3}
+.strike{text-decoration:line-through}
+/* ================= ARTICLE ================= */
+.article section{margin-bottom:30px}
+.step{border-left:3px solid transparent;padding-left:20px;margin-left:-23px;margin-bottom:26px;transition:border-color .35s}
+.step.active{border-color:var(--ink)}
+.article p{margin:0 0 1.15em;max-width:70ch}
+.article p:last-child{margin-bottom:0}
+.lede{font-size:19.5px;font-weight:500;line-height:1.66}
+.article h2{font-family:var(--disp);font-size:clamp(28px,3.4vw,44px);line-height:1.04;text-transform:uppercase;letter-spacing:.005em}
+.article h3{font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;border-bottom:2.5px solid var(--ink);padding-bottom:8px;margin:44px 0 20px}
+.article h3:first-child{margin-top:0}
+.sect-kick{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.26em;color:var(--mut);margin-bottom:14px;display:block}
+.mhead{display:flex;gap:18px;align-items:flex-start;margin:0 0 18px}
+.midx{font-family:var(--disp);font-size:clamp(44px,4.6vw,64px);line-height:.9;color:transparent;-webkit-text-stroke:2px var(--ink);flex:none;padding-top:2px}
+@supports not (-webkit-text-stroke:1px black){.midx{color:var(--line)}}
+.mmeta{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 22px}
+.tag{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.1em;border:1.5px solid var(--ink);padding:4px 9px;background:var(--card)}
+.tag.inv{background:var(--ink);color:var(--paper)}
+.model{padding-top:96px}
+.model:first-of-type{padding-top:30px}
+.era{background:var(--ink);color:var(--paper);padding:clamp(26px,3.4vw,44px) clamp(20px,3vw,40px);margin:90px 0 40px;border:2px solid var(--ink);box-shadow:10px 10px 0 rgba(13,12,10,.16);position:relative;overflow:hidden}
+.era::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border:2px solid var(--pline);transform:rotate(45deg)}
+.era .ey{font-family:var(--disp);font-size:clamp(58px,7.5vw,108px);line-height:.92;letter-spacing:.01em}
+.era.alt .ey{color:transparent;-webkit-text-stroke:2px var(--paper)}
+@supports not (-webkit-text-stroke:1px black){.era.alt .ey{color:var(--paper)}}
+.era .et{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.2em;margin-top:14px;color:var(--paper)}
+.era .es{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--pmut);margin-top:6px}
+.pull{background:var(--ink);color:var(--paper);font-family:var(--mono);font-weight:700;font-size:clamp(16px,1.9vw,22px);line-height:1.5;letter-spacing:.01em;padding:26px 30px;margin:34px 0;box-shadow:9px 9px 0 rgba(13,12,10,.16);border-left:10px solid var(--paper);outline:2px solid var(--ink)}
+.eq{border:2px solid var(--ink);background:var(--card);padding:16px 20px 14px;margin:22px 0;overflow-x:auto;overflow-y:hidden;position:relative;font-family:var(--mono);font-size:13px}
+.eq::before{counter-increment:eq;content:"EQ." counter(eq,decimal-leading-zero);position:absolute;top:0;right:0;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.14em;background:var(--ink);color:var(--paper);padding:3px 7px}
+.article{counter-reset:eq}
+.eq .katex-display{margin:.35em 0}
+.eq .katex{font-size:1.06em}
+.article code{font-family:var(--mono);font-size:.82em;background:var(--paper2);border:1px solid var(--line);padding:1px 6px;white-space:nowrap}
+.article a{font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.article a:hover{background:var(--ink);color:var(--paper);text-decoration:none}
+.rev{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rev.in{opacity:1;transform:none}
+/* table */
+.twrap{border:2.5px solid var(--ink);overflow-x:auto;background:var(--card);margin:26px 0;box-shadow:9px 9px 0 rgba(13,12,10,.14)}
+table.spec{border-collapse:collapse;min-width:980px;width:100%;font-size:12.5px;line-height:1.45}
+table.spec th{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:11px 12px;text-align:left;position:sticky;top:0}
+table.spec td{border:1.5px solid var(--ink);padding:10px 12px;vertical-align:top}
+table.spec td:first-child{font-family:var(--mono);font-weight:700}
+table.spec tr[data-jump]{transition:.1s}
+table.spec tr[data-jump]:hover td{background:var(--ink);color:var(--paper)}
+table.spec tr[data-jump]:hover td .katex{color:var(--paper)}
+.tcap{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mut);margin-top:-14px;margin-bottom:26px}
+/* notation + sources */
+table.note{border-collapse:collapse;width:100%;font-size:13.5px;margin:20px 0}
+table.note td{border:1.5px solid var(--ink);padding:8px 14px;background:var(--card)}
+table.note td:first-child{font-family:var(--mono);width:130px;text-align:center;background:var(--paper2)}
+.srcs{list-style:none;font-family:var(--mono);font-size:12px;line-height:2.05;letter-spacing:.02em}
+.srcs li{border-bottom:1px dashed var(--line);padding:4px 0}
+.srcs b{display:inline-block;min-width:210px}
+/* footer */
+.foot{position:relative;z-index:1;background:var(--ink);color:var(--paper);border-top:3px solid var(--ink);padding:clamp(48px,7vw,96px) clamp(16px,4.5vw,64px) 40px;margin-top:60px}
+.foot .big{font-family:var(--disp);font-size:clamp(40px,7.5vw,104px);line-height:.98;text-transform:uppercase}
+.foot .big em{font-style:normal;color:transparent;-webkit-text-stroke:2px var(--paper)}
+@supports not (-webkit-text-stroke:1px black){.foot .big em{color:var(--paper)}}
+.foot-meta{display:flex;flex-wrap:wrap;gap:14px 34px;margin:34px 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--pmut)}
+.foot .btn{border-color:var(--paper);background:var(--panel);color:var(--paper);box-shadow:6px 6px 0 rgba(242,239,231,.35)}
+.foot .btn:hover{box-shadow:8px 8px 0 rgba(242,239,231,.35)}
+.keys{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--pmut);margin-top:34px}
+.keys b{border:1px solid var(--pline);padding:2px 6px;color:var(--paper);font-weight:600}
+noscript .ns{display:block;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;padding:14px 20px;letter-spacing:.08em}
+/* ================= MOBILE ================= */
+@media (max-width:980px){
+  body{font-size:16px}
+  .scrolly{display:block;padding:0 14px}
+  .stage-col{position:sticky;top:var(--nav);z-index:120;height:var(--panelH);margin:0 -14px}
+  .stage{position:static;height:100%;border-left:none;border-right:none;box-shadow:0 10px 0 rgba(13,12,10,.14)}
+  .stage-head{padding:9px 14px 8px}
+  #shName{font-size:15px;margin:5px 0 2px}
+  #shSpec{display:none}
+  .sh-phase{margin-top:4px}
+  .stage-foot{padding:7px 12px 8px}
+  #shCap{display:none}
+  #minimap button{height:22px}
+  .article{padding:34px 2px 30px;max-width:none}
+  .step{margin-left:0;padding-left:14px}
+  svg .lbl{font-size:16px}
+  svg .lbl2{font-size:14px}
+  svg .tiny{font-size:12.5px}
+  svg .chip text{font-size:13.5px}
+  .hero{padding-bottom:96px}
+  .hm{padding:10px 14px}.hm b{font-size:16px}
+  .mhead{gap:12px}
+  .era{margin:64px 0 30px}
+}
+</style>
+</head>
+<body>
+<noscript><style>.stage-col{display:none}.scrolly{display:block}</style><span class="ns">JAVASCRIPT DISABLED — THE LIVE DIAGRAM ENGINE NEEDS JS. THE FULL ARTICLE REMAINS READABLE BELOW.</span></noscript>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Twelve Models, One Direction — top"><b>12→1</b><span>TWELVE MODELS, ONE DIRECTION</span></a>
+  <nav class="era-links" aria-label="Eras">
+    <a href="#era-2019" data-era="2019">2019</a>
+    <a href="#era-2023" data-era="2023">2023</a>
+    <a href="#era-2024" data-era="2024">2024</a>
+    <a href="#era-2025" data-era="2025">2025</a>
+    <a href="#era-2026" data-era="2026">2026</a>
+    <a href="#synthesis" data-era="SYN">∑ SYNTHESIS</a>
+  </nav>
+  <div class="nav-right">
+    <span class="nav-fig"><b id="navFig">FIG.00</b> · <span id="navPct">00%</span></span>
+    <button class="nbtn" id="sndBtn" aria-pressed="true" title="Toggle sound [M]">SND ● ON</button>
+    <button class="nbtn" id="idxBtn" title="Open index [I]">INDEX ≡</button>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<!-- ============ INDEX OVERLAY ============ -->
+<div class="idx" id="idx" role="dialog" aria-modal="true" aria-label="Index of the twelve models">
+  <div class="idx-head">
+    <h2>INDEX — THE TWELVE</h2>
+    <button class="idx-close" id="idxClose">CLOSE ✕</button>
+  </div>
+  <div class="idx-list" id="idxList"></div>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-wm" aria-hidden="true">12→1</div>
+  <span class="kick"><i></i>A TECHNICAL HISTORY OF THE OPEN LLM ARCHITECTURE</span>
+  <h1>
+    <span class="hline"><span>Twelve</span></span>
+    <span class="hline"><span>Models,</span></span>
+    <span class="hline"><span class="outline">One</span></span>
+    <span class="hline"><span class="outline">Direction.</span></span>
+  </h1>
+  <p class="hero-sub">BART (2019) → QWEN4 (2026). NOT A LEADERBOARD — THE CHOICES THAT BECAME DEFAULTS: THE NORMALIZATION, THE POSITION ENCODING, THE FEED-FORWARD SHAPE, THE ATTENTION CACHE, THE EXPERT LAYOUT, THE LAYER SCHEDULE, THE RESIDUAL STREAM. TEXT ON THE LEFT. THE ARCHITECTURE REBUILDS ITSELF ON THE RIGHT AS YOU READ.</p>
+  <div class="hero-meta">
+    <div class="hm"><b>12</b><span>MODELS</span></div>
+    <div class="hm"><b>2019–26</b><span>SPAN</span></div>
+    <div class="hm"><b id="hmScenes">24</b><span>DIAGRAM SCENES</span></div>
+    <div class="hm"><b id="hmPhases">66</b><span>SCROLL PHASES</span></div>
+    <div class="hm"><b id="hmWords">—</b><span>WORDS · <span id="hmMin">—</span> MIN</span></div>
+  </div>
+  <div class="hero-cta">
+    <a class="btn inv" href="#intro">BEGIN THE TRACE ↓</a>
+    <button class="btn" id="heroIdx">OPEN THE INDEX ≡</button>
+  </div>
+  <div class="scrollcue">SCROLL — THE DIAGRAM FOLLOWS THE TEXT <b>↓</b></div>
+</section>
+
+<div class="mq" aria-hidden="true"><div class="mq-track" id="mqTrack"></div></div>
+
+<!-- ============ SCROLLY ============ -->
+<main class="scrolly">
+
+  <!-- STAGE (first in DOM so it pins above the text on mobile) -->
+  <div class="stage-col" id="stageCol">
+    <div class="stage">
+      <div class="stage-head">
+        <div class="sh-top"><span id="shFig">FIG.00</span><span id="shYear">2019→2026</span><button id="expandBtn" aria-expanded="false" title="Expand diagram [Esc to close]">⤢</button></div>
+        <div id="shName">OVERTURE</div>
+        <span id="shSpec">TWELVE ENTRIES · TWO FILTERS · FIVE MOVES</span>
+        <div class="sh-phase"><span id="shPhase">PHASE 1/2</span><span id="shDots"></span><span id="shTitle">TWO PAPERS, ONE QUESTION</span></div>
+      </div>
+      <div class="stage-svg">
+        <svg id="svg" viewBox="0 0 600 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Live architecture diagram">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,5L0,10z" fill="#f2efe7"/></marker>
+            <marker id="ahd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,5L0,10z" fill="#5b584f"/></marker>
+            <pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#141310"/><line x1="0" y1="0" x2="0" y2="6" stroke="#8f8c84" stroke-width="1.6"/></pattern>
+          </defs>
+          <g id="scenes"></g>
+        </svg>
+      </div>
+      <div class="stage-foot">
+        <div id="minimap" role="navigation" aria-label="The twelve models"></div>
+        <div id="shCap">Essential vs merely inherited.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARTICLE -->
+  <article class="article" id="article">
+
+    <!-- INTRO -->
+    <section id="intro">
+      <div class="step" data-scene="overture" data-phase="1" data-title="TWO PAPERS, ONE QUESTION">
+        <p class="lede">In October 2019, two papers appeared within days of each other and disagreed about the future. One stitched a bidirectional encoder to an autoregressive decoder and trained the pair to reconstruct corrupted text. The other argued that every task — translation, classification, question answering, even scoring — should be phrased as a string going in and a string coming out. Both were encoder–decoders. Both were right about pretraining and wrong about the shape of the thing that would come next.</p>
+        <p>Seven years later, in December 2026, the most capable open-weight language model is a 2.8-trillion-parameter mixture of experts that activates 104 billion parameters per token, reads a million tokens of context, sees images natively, mixes three linear-attention layers with one latent-attention layer per block, attends over its own depth, and routes each token through 16 of 896 experts. It is, in every important sense, a different species. And yet almost every one of its parts can be traced to a decision made in one of twelve models.</p>
+      </div>
+      <div class="step" data-scene="overture" data-phase="2" data-title="ESSENTIAL VS INHERITED">
+        <p>This is the story of those twelve. Not a leaderboard, not a list of the largest checkpoints, but a technical history of the choices that became defaults: the normalization, the position encoding, the feed-forward shape, the attention cache, the expert layout, the layer schedule, the residual stream.</p>
+        <div class="pull rev">Open architecture did not advance by inventing one better Transformer. It advanced by discovering, one budget at a time, which parts of the Transformer were essential and which were merely inherited.</div>
+      </div>
+
+      <h3>The rules of the list</h3>
+      <div class="step" data-scene="rules" data-phase="1" data-title="FILTER ONE — OPEN">
+        <p>Twelve entries, chronological, from BART in October 2019 to Qwen4 in December 2026. Each had to pass two filters.</p>
+        <p>First, <strong>open</strong>: public checkpoints and a public architecture description. Open-weight counts; a paper with no released weights does not. This is why GPT-3, PaLM, and Switch Transformer are absent even though they shaped the field, and why GPT-4 through GPT-6, Gemini, and Claude are context rather than entries. It is also why the list uses the phrase <em>open-weight</em> rather than <em>open-source</em>: LLaMA and Gemma are downloadable but not OSI-licensed, and the article will say so where it matters.</p>
+      </div>
+      <div class="step" data-scene="rules" data-phase="2" data-title="FILTER TWO — ARCHITECTURE">
+        <p>Second, <strong>architecture, not training</strong>. Chinchilla is a scaling law. FlashAttention is a kernel. RLHF, DPO, GRPO, and the reasoning-model revolution are post-training. Muon is an optimizer. All of them matter enormously and several appear inside the entries, but none is an architecture in the sense used here: a change to what the network computes, layer by layer, token by token.</p>
+      </div>
+      <div class="step" data-scene="rules" data-phase="3" data-title="THE REMAINING JUDGMENT">
+        <p>The remaining judgment — which twelve — weighs novelty, adoption, durability, and inflection. A design that introduced a mechanism later models copied beats a larger model that copied everything. A design still visible in 2026 beats a one-year wonder. Parameter count alone qualifies nothing.</p>
+        <p>What follows is organized by era, because the eras genuinely differ. 2019 was a fork between two plausible futures. 2023 crystallized one future and cracked it twice. 2024 produced the efficiency template that most of the open frontier still runs on. 2025 turned long context into the central engineering problem and split the field into three answers. 2026 converged on hybrids, then began to argue about depth.</p>
+      </div>
+    </section>
+
+    <!-- ============ 2019 ============ -->
+    <div class="era rev" id="era-2019" data-scene="era19" data-phase="1" data-title="THE LAST FORK">
+      <div class="ey">2019</div>
+      <div class="et">SECTION 01 — THE LAST FORK</div>
+      <div class="es">TWO PLAUSIBLE FUTURES · ENTRIES 01–02</div>
+    </div>
+
+    <section class="model" id="m-bart">
+      <div class="step" data-scene="bart" data-phase="1" data-title="THE DENOISING SKELETON">
+        <div class="mhead"><span class="midx">01</span><div><span class="sect-kick">2019 · ENCODER–DECODER</span><h2>BART and the denoising encoder–decoder</h2></div></div>
+        <div class="mmeta"><span class="tag inv">406M</span><span class="tag">ENC 12 + DEC 12</span><span class="tag">WIDTH 1024</span><span class="tag">16 HEADS</span><span class="tag">~160GB TEXT</span></div>
+        <p>BART's bet was that the two dominant recipes of 2018–19 — BERT's bidirectional masked encoder and GPT's causal decoder — were not rivals but halves of one model. Keep the encoder bidirectional so it can see the whole corrupted input. Keep the decoder autoregressive so it can generate. Connect them with cross-attention. Pretrain the whole thing as a denoising autoencoder.</p>
+        <p>Formally, given clean text $x$, a corruption function $c(\cdot)$, and $\tilde{x}=c(x)$, the objective is ordinary teacher-forced maximum likelihood:</p>
+        <div class="eq rev">$$\mathcal{L}(\theta)=\sum_{x\in\mathcal{D}}\sum_{t=1}^{|x|}\log p_\theta\bigl(x_t\mid x_{&lt;t},\,\tilde{x}\bigr).$$</div>
+        <p>The encoder is a standard bidirectional Transformer stack,</p>
+        <div class="eq rev">$$\operatorname{Enc}(\tilde X)=\operatorname{softmax}\!\left(\frac{\tilde XW^Q(\tilde XW^K)^\top}{\sqrt{d_k}}\right)\tilde XW^V,$$</div>
+        <p>with no causal mask.</p>
+      </div>
+      <div class="step" data-scene="bart" data-phase="2" data-title="CROSS-ATTENTION">
+        <p>The decoder has two attention sublayers. The first is causal self-attention over the clean prefix; the second is cross-attention, where queries come from the decoder but keys and values come from the encoder:</p>
+        <div class="eq rev">$$Y''=\operatorname{softmax}\!\left(\frac{Y'W_x^Q(HW_x^K)^\top}{\sqrt{d_k}}\right)HW_x^V,\qquad H=\operatorname{Enc}(\tilde X).$$</div>
+        <p>That cross-attention is the architectural difference from GPT. A summary token can look at every position of the source document at every decoding step.</p>
+      </div>
+      <div class="step" data-scene="bart" data-phase="3" data-title="FIVE CORRUPTIONS">
+        <p>The interesting part is the corruption family. BART did not have one pretraining task; it had five. Token masking replaced random positions with <code>[MASK]</code>. Token deletion removed tokens and asked the decoder to recover both values and positions. Text infilling sampled spans with lengths from a Poisson distribution ($\lambda=3$) and replaced each span with a single mask token, forcing the model to predict how many tokens were missing as well as what they were. Sentence permutation shuffled sentences; document rotation moved the starting point. The last two taught document-level structure. Infilling taught span-level planning.</p>
+      </div>
+      <div class="step" data-scene="bart" data-phase="4" data-title="INFILLING SURVIVES">
+        <p>Infilling is the one that survived. It is the direct ancestor of T5's span corruption and of the fill-in-the-middle objectives still used in code models. The broader lesson — corrupt the input, reconstruct the clean output, let the decoder be a language model conditioned on a denoised representation — is the template for every encoder–decoder pretraining recipe that followed.</p>
+        <p>BART-large was twelve encoder layers and twelve decoder layers, width 1024, sixteen heads, about 406 million parameters, trained on roughly 160 GB of text. It was, by the standards of 2019, a strong result and a clean idea. It was also the high-water mark of the branch that lost.</p>
+      </div>
+    </section>
+
+    <section class="model" id="m-t5">
+      <div class="step" data-scene="t5" data-phase="1" data-title="EVERY TASK IS TEXT">
+        <div class="mhead"><span class="midx">02</span><div><span class="sect-kick">2019 · TEXT-TO-TEXT</span><h2>T5 and the unification of everything</h2></div></div>
+        <div class="mmeta"><span class="tag inv">11B</span><span class="tag">ENC 24 + DEC 24</span><span class="tag">FFN 65,536</span><span class="tag">128 HEADS</span><span class="tag">VOCAB 32,128</span></div>
+        <p>T5 asked a different question: what is the minimum set of architectural choices you need, and what happens if every task is the same task?</p>
+        <p>The architecture was deliberately stripped down. Normalization was LayerNorm without mean subtraction, now recognizable as RMSNorm:</p>
+        <div class="eq rev">$$\operatorname{SimplifiedLayerNorm}(x)=\frac{x}{\sqrt{\operatorname{mean}(x^2)+\epsilon}}\cdot\gamma.$$</div>
+        <p>Input and output embeddings were tied. There were no linear-layer biases.</p>
+      </div>
+      <div class="step" data-scene="t5" data-phase="2" data-title="RELATIVE POSITION BIAS">
+        <p>No absolute position embeddings; instead a learned per-head relative position bias added to the attention logits:</p>
+        <div class="eq rev">$$a_{ij}=\mathbf{q}_i^\top\mathbf{k}_j+b_{\beta(i-j)},$$</div>
+        <p>where $\beta(i-j)$ maps the relative distance to one of 32 log-spaced buckets (16 fine-grained buckets for small distances, 16 for larger ones, with everything beyond the maximum sharing the last bucket). The bias is shared across heads within a layer. It is a table of at most 32 scalars per layer, not a full relative-position matrix — a detail almost every summary gets wrong.</p>
+      </div>
+      <div class="step" data-scene="t5" data-phase="3" data-title="SPAN CORRUPTION">
+        <p>And there was one pretraining objective: span corruption. Sample spans with mean length three, replace each with a unique sentinel token, and train the decoder to emit the sentinel followed by the missing span:</p>
+        <div class="eq rev">$$\text{input: }x_1\dots x_{a-1},\langle S_1\rangle,x_{a+\ell}\dots\qquad\text{target: }\langle S_1\rangle,x_a\dots x_{a+\ell-1}.$$</div>
+        <p>Because each sentinel is unique, the model must learn where each span begins and ends, not merely fill a blank. The loss is plain cross-entropy over target tokens, sentinels included.</p>
+      </div>
+      <div class="step" data-scene="t5" data-phase="4" data-title="PARTS OUTLIVE THE SHAPE">
+        <p>T5-11B was twenty-four encoder and twenty-four decoder layers, width 1024, a 65,536-wide FFN, 128 heads, and a 32,128-token SentencePiece vocabulary. It was the strongest argument that encoder–decoders could scale to the frontier.</p>
+        <p>The unification was the real contribution. Translation became <code>translate English to German: ...</code>. Classification became <code>sst2 sentence: ...</code> with the label as the target string. Question answering became <code>question: ... context: ...</code>. There was no task head, no regression head, no architectural branch at fine-tuning time. This is the conceptual ancestor of the instruction prompt: a task description is just text, and the model is just a text-to-text function.</p>
+        <p>T5's parts outlived T5's shape. RMSNorm, tied embeddings, and relative position bias all became standard. Its encoder became infrastructure: retrieval bi-encoders, embedding models, rerankers, speech and translation stacks. But the full encoder–decoder did not become the generative frontier. GPT-3's in-context learning, a year later, made the decoder-only stack the default for general-purpose generation. BART and T5 had won the pretraining argument and lost the interface argument.</p>
+      </div>
+    </section>
+
+    <section id="fork">
+      <h3>Why the fork resolved the way it did</h3>
+      <div class="step" data-scene="fork" data-phase="1" data-title="TWO KINDS OF TASK">
+        <p>The encoder–decoder is the right architecture when the task has a clear input and a clear output: translate this, summarize that, answer this question from that passage. The decoder-only model is the right architecture when the task is whatever comes next, including tasks the model has never been told about. In-context learning is a property of a single causal stream. Cross-attention is a way of conditioning on a separate object. Once the field decided that conditioning should also be text in the same stream, the separate object became unnecessary.</p>
+      </div>
+      <div class="step" data-scene="fork" data-phase="2" data-title="THE RETREAT">
+        <p>The encoder–decoder did not die. It retreated to the places where the input/output distinction is real — speech recognition, translation, retrieval — and its encoder half became the backbone of the embedding industry. But the flagship generative model became a single causal stack, and the next entry is the model that made that stack a commodity.</p>
+      </div>
+    </section>
+
+    <!-- ============ 2023 ============ -->
+    <div class="era alt rev" id="era-2023" data-scene="era23" data-phase="1" data-title="THE STANDARD CRYSTALLIZES">
+      <div class="ey">2023</div>
+      <div class="et">SECTION 02 — THE STANDARD CRYSTALLIZES, AND TWO CRACKS APPEAR</div>
+      <div class="es">ONE DEFAULT BLOCK · SSM + MoE · ENTRIES 03–05</div>
+    </div>
+
+    <section class="model" id="m-llama">
+      <div class="step" data-scene="llama" data-phase="1" data-title="THE BLOCK EVERYONE COPIED">
+        <div class="mhead"><span class="midx">03</span><div><span class="sect-kick">2023 · DECODER-ONLY</span><h2>LLaMA and the block that became a default</h2></div></div>
+        <div class="mmeta"><span class="tag inv">7B–65B</span><span class="tag">2K → 128K CTX</span><span class="tag">RMSNorm</span><span class="tag">RoPE</span><span class="tag">SwiGLU</span><span class="tag">GQA</span></div>
+        <p>LLaMA is the most replicated architecture in the history of language models, and almost none of its individual pieces were new. RMSNorm came from Zhang and Sennrich in 2019. SwiGLU came from Shazeer in 2020. RoPE came from Su et al. in 2021. GQA came from Ainslie et al. in 2023. LLaMA's contribution was to combine them, scale them, and release them under a license permissive enough that everyone could start from the same place.</p>
+        <p>The block is worth writing out because everything later is a modification of it.</p>
+      </div>
+      <div class="step" data-scene="llama" data-phase="2" data-title="PRE-NORM + RESIDUALS">
+        <p>Normalization is pre-norm RMSNorm:</p>
+        <div class="eq rev">$$\operatorname{RMSNorm}(x)=\gamma\odot\frac{x}{\sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2+\epsilon}}.$$</div>
+        <p>Each sublayer is wrapped in a residual:</p>
+        <div class="eq rev">$$y=x+\operatorname{Attn}\bigl(\operatorname{RMSNorm}(x)\bigr),\qquad z=y+\operatorname{FFN}\bigl(\operatorname{RMSNorm}(y)\bigr).$$</div>
+      </div>
+      <div class="step" data-scene="llama" data-phase="3" data-title="SwiGLU">
+        <p>The FFN is SwiGLU:</p>
+        <div class="eq rev">$$\operatorname{FFN}(x)=W_d\bigl(\operatorname{Swish}(xW_g)\odot(xW_u)\bigr),\qquad\operatorname{Swish}(z)=z\,\sigma(z).$$</div>
+        <p>The gate branch is the addition; a plain FFN is $W_d\,\phi(W_u x)$. To keep the parameter count comparable to a 4× MLP, the hidden width is set to roughly $\tfrac{8}{3}d$ (LLaMA 1 used 11,008 for $d=4096$; Llama 3 8B used 14,336).</p>
+      </div>
+      <div class="step" data-scene="llama" data-phase="4" data-title="RoPE — ROTATE Q AND K">
+        <p>Positions are encoded by rotating queries and keys. With $\theta_i=10000^{-2(i-1)/d_k}$ and a block-diagonal rotation $R_m$ for position $m$,</p>
+        <div class="eq rev">$$\tilde q_m=R_mq_m,\qquad \tilde k_n=R_nk_n,\qquad \tilde q_m^\top\tilde k_n=q_m^\top R_m^\top R_nk_n=q_m^\top R_{n-m}k_n.$$</div>
+        <p>The logit depends only on the relative distance $n-m$, with no learned position table and no scale drift across distances. Llama 3 raised the RoPE base from 10,000 to 500,000 to stretch context; later long-context methods (NTK scaling, YaRN) interpolate frequencies rather than changing the architecture.</p>
+      </div>
+      <div class="step" data-scene="llama" data-phase="5" data-title="GQA — SHARE THE KV HEADS">
+        <p>Attention is causal, and from Llama 2 70B onward it is grouped-query attention. With $H$ query heads and $H_{kv}$ key/value heads, each KV head is shared by $g=H/H_{kv}$ query heads. The KV cache per layer per token is $2H_{kv}d_h$, so GQA cuts cache by $H/H_{kv}$ relative to multi-head attention, with a small quality cost relative to multi-query attention. Llama 2 70B used 64 query and 8 KV heads; Llama 3 8B used 32 and 8; Llama 3.1 405B used 128 and 8.</p>
+        <p>There are no biases and no absolute position embeddings. The output logits are the final RMSNormed state times the tied embedding matrix.</p>
+        <p>The result was a block that was simpler than the original Transformer and scaled better. Llama 1 ranged from 7B to 65B, all with 2K context and a 32K vocabulary. Llama 2 added GQA at 34B and 70B and moved to 4K context. Llama 3 moved every size to GQA, a 128K vocabulary, an 8K context extendable to 128K, and RoPE base 500,000. Llama 3.1 405B made the dense open frontier credible.</p>
+        <p>The influence is hard to overstate. Mixtral kept the block and replaced the FFN. DeepSeek kept the block and replaced attention with MLA. Gemma kept the block and changed the layer schedule. Qwen, Mistral, Yi, OLMo, Falcon 2, and the Nemotron language stack all start from a LLaMA-shaped block.</p>
+        <div class="pull rev">The 2024–26 entries in this list are not alternatives to LLaMA; they are arguments about which part of LLaMA to replace.</div>
+      </div>
+    </section>
+
+    <section class="model" id="m-mamba">
+      <div class="step" data-scene="mamba" data-phase="1" data-title="A LINEAR RECURRENCE">
+        <div class="mhead"><span class="midx">04</span><div><span class="sect-kick">2023 · STATE-SPACE MODEL</span><h2>Mamba and the first credible exit from attention</h2></div></div>
+        <div class="mmeta"><span class="tag inv">130M–2.8B</span><span class="tag">STATE N=16</span><span class="tag">2K TRAIN CTX</span><span class="tag">EXPANSION ×2</span></div>
+        <p>Mamba is the first non-attention architecture that matched Transformer quality at language-model scale with public weights. Its importance is not that it replaced attention. It is that it made the attention alternative an engineering branch rather than a research curiosity.</p>
+        <p>A state-space model keeps a hidden state $h_t\in\mathbb{R}^N$ and updates it linearly:</p>
+        <div class="eq rev">$$h_t=Ah_{t-1}+Bx_t,\qquad y_t=Ch_t.$$</div>
+        <p>Trained on a sequence, the linear recurrence is a parallel scan; generated token by token, it costs $O(1)$ per step and a fixed-size state instead of a growing KV cache. The problem with earlier SSMs is that $A$, $B$, and $C$ are fixed functions of position, not of the input. The filter is linear time-invariant. The model cannot decide at runtime which token is worth remembering.</p>
+      </div>
+      <div class="step" data-scene="mamba" data-phase="2" data-title="SELECTION — B, C, Δ FROM THE TOKEN">
+        <p>Mamba's move is to make $B$, $C$, and the step size $\Delta$ functions of the current token. Discretizing with a zero-order hold,</p>
+        <div class="eq rev">$$\bar A=\exp(\Delta A),\qquad \bar B=(\Delta A)^{-1}\bigl(\exp(\Delta A)-I\bigr)\Delta B,$$</div>
+        <p>gives the selective recurrence</p>
+        <div class="eq rev">$$h_t=\bar A_t h_{t-1}+\bar B_t x_t,\qquad y_t=C_t h_t,$$</div>
+        <p>with</p>
+        <div class="eq rev">$$B_t=\operatorname{Linear}_B(x_t),\quad C_t=\operatorname{Linear}_C(x_t),\quad \Delta_t=\operatorname{softplus}\bigl(\operatorname{Linear}_\Delta(x_t)+\text{bias}\bigr).$$</div>
+        <p>Now a large $\Delta_t$ decays the state quickly (forget), a small one preserves it (remember), $B_t$ decides what to write, and $C_t$ decides what to read.</p>
+      </div>
+      <div class="step" data-scene="mamba" data-phase="3" data-title="THE BLOCK · MAMBA-2">
+        <p>The transition is diagonal, so the state is $D\times N$ independent scalars and the recurrence is an associative scan over the sequence. The Mamba block wraps the SSM with a gated branch and a depthwise causal convolution, replacing the attention-plus-FFN pair with one sequence-mixing block.</p>
+        <p>The public models ranged from 130M to 2.8B, trained at 2K context, with state size $N=16$ and expansion factor 2. Mamba-2, six months later, recast the selective SSM as a structured masked attention (state-space duality), made the transition scalar-times-identity per head, enlarged the head dimension, and expressed the recurrence as chunked matrix multiplications. That is the version that later hybrids use, because it runs on Tensor Cores like attention.</p>
+      </div>
+      <div class="step" data-scene="mamba" data-phase="4" data-title="THE REAL LEGACY — THE HYBRID">
+        <p>Mamba's real legacy is the hybrid. Pure SSMs are competitive on perplexity but weak on exact recall and copying. Every frontier open model after 2024 uses a recurrence or linear attention for most layers and a few full-attention layers for exact retrieval. Mamba opened that branch; the 2025–26 models industrialized it.</p>
+      </div>
+    </section>
+
+    <section class="model" id="m-mixtral">
+      <div class="step" data-scene="mixtral" data-phase="1" data-title="ROUTER + TOP-2 FFN">
+        <div class="mhead"><span class="midx">05</span><div><span class="sect-kick">2023 · SPARSE MoE</span><h2>Mixtral and sparsity you could download</h2></div></div>
+        <div class="mmeta"><span class="tag inv">46.7B / 12.9B</span><span class="tag">8 EXPERTS · TOP-2</span><span class="tag">32K CTX</span><span class="tag">APACHE-2.0</span></div>
+        <p>Sparse mixture of experts is older than any model in this list. Mixtral's role is different: it was the first strong, openly licensed MoE that anyone could run.</p>
+        <p>The layer is simple. Replace the FFN with $N$ expert FFNs and a router. For each token,</p>
+        <div class="eq rev">$$y=\sum_{i\in\operatorname{TopK}(R(x),k)}R_i(x)\,E_i(x),\qquad R(x)=\operatorname{softmax}(xW_g),$$</div>
+        <p>with $N=8$ and $k=2$.</p>
+      </div>
+      <div class="step" data-scene="mixtral" data-phase="2" data-title="TWO EXPERTS PER TOKEN">
+        <p>Each expert is a SwiGLU FFN. Attention, embeddings, and norms are shared across experts. The result is 46.7B total parameters and 12.9B active per token: roughly a 47B model's capacity at roughly a 13B model's per-token compute.</p>
+      </div>
+      <div class="step" data-scene="mixtral" data-phase="3" data-title="LOAD BALANCING">
+        <p>Training needs a balancing pressure, or the router collapses onto a few experts. Mixtral used the Switch-style auxiliary loss:</p>
+        <div class="eq rev">$$\mathcal{L}_{\text{aux}}=\alpha N\sum_{i=1}^N f_iP_i,\qquad f_i=\frac{1}{T}\sum_t\mathbf{1}\bigl[i\in\operatorname{TopK}(x_t)\bigr],\qquad P_i=\frac{1}{T}\sum_t p_i(x_t).$$</div>
+        <p>The product is minimized when both the hard assignment fractions and the soft probability mass are uniform. The gradient flows through $P_i$, nudging the router toward underused experts. Later MoEs added a router z-loss for stability; DeepSeek eventually replaced the whole mechanism with an auxiliary-loss-free bias.</p>
+      </div>
+      <div class="step" data-scene="mixtral" data-phase="4" data-title="THE SERVING TRADE">
+        <p>Mixtral's numbers were the argument. It matched or beat Llama 2 70B and GPT-3.5 on most 2023 benchmarks while activating a fifth of the parameters. It also exposed the trade: a 46.7B/12.9B model has 12.9B-model compute but needs 47B weights in memory.</p>
+        <div class="pull rev">Sparse MoE is memory-heavy and compute-light.</div>
+        <p>That single sentence explains most of the serving economics of 2024–26.</p>
+        <p>Architecturally, Mixtral is the baseline every later MoE reacts to. DeepSeek split the eight coarse experts into many small ones and added shared experts. Nemotron and Kimi moved the experts into a latent width. Qwen scaled the expert count and kept a shared expert. The router-plus-top-$k$ FFN stayed; the granularity and the balancing changed.</p>
+      </div>
+    </section>
+
+    <!-- ============ 2024 ============ -->
+    <div class="era rev" id="era-2024" data-scene="era24" data-phase="1" data-title="THE EFFICIENCY TEMPLATE">
+      <div class="ey">2024</div>
+      <div class="et">SECTION 03 — THE EFFICIENCY TEMPLATE</div>
+      <div class="es">MLA + FINE-GRAINED MoE + MTP · ENTRY 06</div>
+    </div>
+
+    <section class="model" id="m-deepseek">
+      <div class="step" data-scene="deepseek" data-phase="1" data-title="MLA — COMPRESS THE KV">
+        <div class="mhead"><span class="midx">06</span><div><span class="sect-kick">2024 · THE TEMPLATE</span><h2>DeepSeek-V2/V3: MLA, fine-grained MoE, and the recipe everyone copied</h2></div></div>
+        <div class="mmeta"><span class="tag inv">V2 236B/21B</span><span class="tag inv">V3 671B/37B</span><span class="tag">MLA</span><span class="tag">256 EXP / 8 + 1</span><span class="tag">MTP</span><span class="tag">FP8</span><span class="tag">128K CTX</span></div>
+        <p>If LLaMA supplied the block, DeepSeek supplied the efficiency template. V2 and V3 introduced or popularized five things that are now standard: latent KV compression, fine-grained experts with shared experts, auxiliary-loss-free load balancing, multi-token prediction, and FP8 training at frontier scale. The first two are the architecture.</p>
+        <p><strong>Multi-Head Latent Attention.</strong> The KV cache is the binding constraint on long-context inference. With multi-head attention at $n$ tokens, each layer stores a key and a value per head: $2nhd_h$ numbers. MLA stores one low-rank latent per token and reconstructs keys and values from it. For token $t$ with hidden state $h_t$:</p>
+        <div class="eq rev">$$c_t^{KV}=W^{DKV}h_t\in\mathbb{R}^{d_c},\qquad k_t^C=W^{UK}c_t^{KV},\qquad v_t^C=W^{UV}c_t^{KV}.$$</div>
+        <p>Position sensitivity comes from a small decoupled RoPE key, shared across heads:</p>
+        <div class="eq rev">$$k_t^R=\operatorname{RoPE}\bigl(W^{KR}h_t\bigr)\in\mathbb{R}^{d_h^R}.$$</div>
+        <p>Queries are compressed separately:</p>
+        <div class="eq rev">$$c_t^Q=W^{DQ}h_t,\qquad q_t^C=W^{UQ}c_t^Q,\qquad q_t^R=\operatorname{RoPE}\bigl(W^{QR}c_t^Q\bigr).$$</div>
+        <p>The score for query $t$ and key $s$ is</p>
+        <div class="eq rev">$$a_{t,s}=\frac{(q_t^C)^\top k_s^C+(q_t^R)^\top k_s^R}{\sqrt{d_h+d_h^R}},$$</div>
+        <p>and the output is the usual softmax-weighted sum of $v_s^C$, followed by an output projection.</p>
+      </div>
+      <div class="step" data-scene="deepseek" data-phase="2" data-title="THE ABSORPTION IDENTITY">
+        <p>The cache trick is the absorption identity. At inference, do not materialize $k_s^C=W^{UK}c_s^{KV}$ per head. Instead,</p>
+        <div class="eq rev">$$(q_t^C)^\top k_s^C=(q_t^C)^\top W^{UK}c_s^{KV}=\bigl(W^{UK\top}q_t^C\bigr)^\top c_s^{KV},$$</div>
+        <p>and similarly absorb $W^{UV}$ into the output projection. The decoded cache stores only $c_s^{KV}$ and $k_s^R$ per token per layer:</p>
+        <div class="eq rev">$$\underbrace{2nhd_h\ell}_{\text{MHA}}\;\longrightarrow\;\underbrace{(d_c+d_h^R)\ell}_{\text{MLA}}.$$</div>
+        <p>For DeepSeek-V2's 128 heads, head dimension 128, $d_c=512$, $d_h^R=64$, and 60 layers, that is 1.97 million values per token for MHA versus 34,560 for MLA — about 1.8% of the cache. The paper's headline, against its own 67B dense baseline, is a 93.3% reduction. The clean algebraic statement is the one above; cite the paper's number with its baseline.</p>
+        <p>MLA is not merely low-rank KV. The decoupled RoPE key and the absorbed inference form are what make it both position-sensitive and cheap. It matches or beats MHA quality at a fraction of the cache, and it beats MQA and GQA at similar cache. That is why it became the default attention for the open frontier.</p>
+      </div>
+      <div class="step" data-scene="deepseek" data-phase="3" data-title="FINE-GRAINED + SHARED EXPERTS">
+        <p><strong>DeepSeekMoE.</strong> Instead of eight broad experts, split the FFN into many narrow experts and activate a few, plus a set of shared experts that process every token:</p>
+        <div class="eq rev">$$y_t=\sum_{i=1}^{N_s}E_i^{shared}(u_t)+\sum_{j=1}^{N_r}g_{j,t}E_j(u_t),\qquad g_{j,t}=\frac{s_{j,t}}{\sum_{i\in\operatorname{TopK}}s_{i,t}}.$$</div>
+        <p>The shared experts capture common transformations; the routed experts specialize. Fine-grained segmentation gives many more expert combinations at the same active parameter count: with $m$ splits, $\binom{mN}{mK}$ instead of $\binom{N}{K}$.</p>
+        <p>V2 used 160 routed experts with 6 active, 2 shared, expert width 1536, width 5120, and 60 layers. V3 used 256 routed with 8 active, 1 shared, expert width 2048, width 7168, 61 layers (3 dense, 58 MoE), 671B total and 37B active, trained on 14.8 trillion tokens. V3 also bounded all-to-all communication with node-limited routing and removed token dropping.</p>
+      </div>
+      <div class="step" data-scene="deepseek" data-phase="4" data-title="BALANCING WITHOUT A LOSS">
+        <p><strong>Auxiliary-loss-free balancing.</strong> A balancing loss strong enough to balance load also perturbs the router's gradients and can hurt specialization. V3 instead keeps a non-trainable per-expert bias $b_j$, chooses the top-$K$ set by $s_{j,t}+b_j$, but computes the gate values from $s_{j,t}$ alone:</p>
+        <div class="eq rev">$$\mathcal{T}_t=\operatorname{TopK}_r\bigl(s_{j,t}+b_j\bigr),\qquad g_{j,t}=\frac{s_{j,t}}{\sum_{i\in\mathcal{T}_t}s_{i,t}}.$$</div>
+        <p>After each step, overloaded experts get a small negative bias update and underloaded experts a positive one, with step size $\gamma=0.001$. The balancing mechanism lives outside the gradient path. A tiny sequence-wise balance loss ($\alpha=0.0001$) remains as a safety net. This is the detail that most summaries get wrong: the gate is not a softmax over $s+b$.</p>
+      </div>
+      <div class="step" data-scene="deepseek" data-phase="5" data-title="MTP · FP8 · THE HINGE">
+        <p><strong>Multi-token prediction.</strong> V3 adds one MTP module that predicts token $t+2$ from the hidden state at $t$ and the embedding of $t+1$, with loss</p>
+        <div class="eq rev">$$\mathcal{L}=\mathcal{L}_{\text{main}}+\frac{\lambda}{D}\sum_{k=1}^{D}\mathcal{L}_{\text{MTP}}^k,\qquad \lambda=0.3,\ D=1.$$</div>
+        <p>The MTP module doubles as a speculative-decoding drafter, and later models made this standard.</p>
+        <p>V3 was trained in FP8 with fine-grained scaling, a dual-pipe schedule, and 2.788 million H800 GPU-hours. The training infrastructure is not architecture, but it is why a 671B model was trainable at open cost. The architecture is why it was copied.</p>
+        <h3>Why 2024 is the hinge</h3>
+        <p>Before DeepSeek-V2/V3, an open model could be described as "LLaMA with a change." After it, the serious open models were described as "MLA plus fine-grained MoE plus MTP," with local variations. Kimi K2/K3, GLM-5, Qwen's MoE line, MiniMax, and DeepSeek's own V3.2/V4 all inherit the template. The 2025–26 story is largely the story of three problems that template did not solve: attention compute at million-token context, the cost of routing hundreds of experts, and the residual stream at extreme depth.</p>
+      </div>
+    </section>
+
+    <!-- ============ 2025 ============ -->
+    <div class="era alt rev" id="era-2025" data-scene="era25" data-phase="1" data-title="LONG CONTEXT IS THE PROBLEM">
+      <div class="ey">2025</div>
+      <div class="et">SECTION 04 — LONG CONTEXT BECOMES THE PROBLEM</div>
+      <div class="es">THREE ANSWERS: LOCAL · LINEAR · SPARSE · ENTRIES 07–09</div>
+    </div>
+
+    <section id="era25-intro">
+      <div class="step" data-scene="era25" data-phase="1" data-title="THREE ANSWERS SHIP">
+        <p>By 2025 the KV cache was no longer the only bottleneck. MLA had made the cache small, but attention still compared every query to every previous token in the latent space. At 128K that is expensive; at 1M it is the dominant cost. Three different answers shipped in the same year.</p>
+      </div>
+    </section>
+
+    <section class="model" id="m-gemma">
+      <div class="step" data-scene="gemma" data-phase="1" data-title="THE 5:1 SCHEDULE">
+        <div class="mhead"><span class="midx">07</span><div><span class="sect-kick">2025 · ANSWER ONE — LOCAL</span><h2>Gemma 3: make most layers local</h2></div></div>
+        <div class="mmeta"><span class="tag inv">1B–27B</span><span class="tag">5 LOCAL : 1 GLOBAL</span><span class="tag">W = 1,024</span><span class="tag">QK-NORM</span><span class="tag">128K CTX</span></div>
+        <p>Gemma 3's answer is a fixed schedule. Five of every six layers use sliding-window attention over the previous 1,024 tokens; every sixth layer is full causal attention. The local layer computes</p>
+        <div class="eq rev">$$o_t=\sum_{s=\max(1,t-W+1)}^{t}\operatorname{softmax}_s\!\left(\frac{q_t^\top k_s}{\sqrt{d_h}}+M^W_{t,s}\right)v_s,$$</div>
+        <p>with a band mask $M^W$. Its KV cache is capped at the window; only the global layers grow with context. For the 27B model, 62 layers become 52 local and 10 global, and the cache at 128K is several times smaller than an all-global model's.</p>
+      </div>
+      <div class="step" data-scene="gemma" data-phase="2" data-title="QK-NORM · DUAL ROPE BASES">
+        <p>Two details matter. First, QK-norm: RMSNorm is applied to queries and keys per head before the dot product, bounding logit magnitude and stabilizing long-context training. It is now nearly universal. Second, the local and global layers use different RoPE bases (10,000 local, 1,000,000 global), so position handling is part of the schedule, not an afterthought.</p>
+      </div>
+      <div class="step" data-scene="gemma" data-phase="3" data-title="THE STRUCTURAL LIMIT">
+        <p>Gemma 3 also kept the Gemma sandwich norm (pre- and post-norm around each sublayer), GeGLU, tied embeddings, a 262K vocabulary, and a SigLIP vision encoder for the multimodal sizes. The 27B model fit on a single accelerator at 4-bit and became the default open dense model for local deployment.</p>
+        <p>The limitation is structural. Sliding-window layers are cheap, but the global layers are still dense and quadratic. At 1M context, one global layer in six is still too much. The next two answers attack that.</p>
+      </div>
+    </section>
+
+    <section class="model" id="m-hybrid">
+      <div class="step" data-scene="hybrid" data-phase="1" data-title="THE 3:1 PATTERN">
+        <div class="mhead"><span class="midx">08</span><div><span class="sect-kick">2025 · ANSWER TWO — LINEAR</span><h2>Qwen3-Next and Kimi Linear: make most layers linear</h2></div></div>
+        <div class="mmeta"><span class="tag inv">80B/3B · 48B/3B</span><span class="tag">3 LINEAR : 1 FULL</span><span class="tag">GDN / KDA</span><span class="tag">262K–1M CTX</span><span class="tag">MTP</span></div>
+        <p>The second answer replaces most attention layers with a recurrence. Qwen3-Next and Kimi Linear shipped, within a month of each other, the same 3:1 pattern: three linear-time layers for every one full-attention layer. They differ in the recurrence's gating.</p>
+      </div>
+      <div class="step" data-scene="hybrid" data-phase="2" data-title="THE DELTA RULE">
+        <p>The ancestor is the delta rule. Plain linear attention accumulates associations:</p>
+        <div class="eq rev">$$S_t=S_{t-1}+\phi(k_t)v_t^\top,\qquad o_t=\phi(q_t)^\top S_t.$$</div>
+        <p>It has a fixed-size state and $O(1)$ per-token decode, but it cannot forget and cannot overwrite. Old associations saturate the state. The delta rule fixes the overwrite by writing the error:</p>
+        <div class="eq rev">$$S_t=S_{t-1}+\beta_tk_t\bigl(v_t-S_{t-1}k_t\bigr)^\top=S_{t-1}\bigl(I-\beta_tk_tk_t^\top\bigr)+\beta_tk_tv_t^\top.$$</div>
+        <p>This is a fast-weight associative memory with a gradient step: writing a key replaces whatever was stored at that key. It is much better than additive linear attention at in-context recall and at ignoring distractors.</p>
+      </div>
+      <div class="step" data-scene="hybrid" data-phase="3" data-title="GDN vs KDA — THE DECAY">
+        <p>Gated DeltaNet adds a data-dependent scalar decay before the delta update:</p>
+        <div class="eq rev">$$\alpha_t=\exp\!\bigl(-\exp(A)\operatorname{softplus}(W_\alpha x_t+b_\alpha)\bigr),\qquad S_t=\alpha_t\bigl(I-\beta_tk_tk_t^\top\bigr)S_{t-1}+\beta_tk_tv_t^\top.$$</div>
+        <p>The decay forgets, the delta rule writes, and $\beta_t=\sigma(W_\beta x_t)$ controls the write strength. Keys and queries are L2-normalized. Training uses a chunkwise parallel form: intra-chunk computation as masked matrix products with a WY representation of the delta factors, inter-chunk state carried by a linear recurrence. That is what makes a recurrence run at near-attention speed on GPUs.</p>
+        <p>Kimi Delta Attention changes the scalar decay to a diagonal, channel-wise decay:</p>
+        <div class="eq rev">$$S_t=\bigl(I-\beta_tk_tk_t^\top\bigr)\operatorname{Diag}(\alpha_t)S_{t-1}+\beta_tk_tv_t^\top.$$</div>
+        <p>Each key channel now has its own forgetting rate. Some channels are long-lived memory slots; others decay quickly. The cost is a more elaborate chunkwise algorithm (diagonal-plus-low-rank structure), and the benefit is finer memory management. Kimi Linear reports that KDA beats Mamba-2 and GDN-style variants in the same hybrid, matches or beats full MLA quality, cuts KV cache by 75%, and delivers up to 6× decoding throughput at 1M context.</p>
+      </div>
+      <div class="step" data-scene="hybrid" data-phase="4" data-title="THE FULL LAYER · THE CLAIM">
+        <p>The hybrid ratio is the other half of the design. Three linear layers give cheap mixing; one full-attention layer gives an exact global path every four layers. Qwen3-Next's full layer was Gated Attention (standard GQA plus a sigmoid output gate). Kimi Linear's full layer was MLA. Both models made the FFN an MoE: Qwen3-Next 80B total/3B active with 512 experts (10 routed plus 1 shared), Kimi Linear 48B/3B with a similar fine-grained layout. Both trained with MTP. Both targeted 262K–1M context.</p>
+        <p>The empirical claim is the important one: the hybrid matches or beats a full-attention model at the same size while making long context dramatically cheaper. That claim is why the 3:1 pattern survived into 2026.</p>
+      </div>
+    </section>
+
+    <section class="model" id="m-dsa">
+      <div class="step" data-scene="dsa" data-phase="1" data-title="THE LIGHTNING INDEXER">
+        <div class="mhead"><span class="midx">09</span><div><span class="sect-kick">2025 · ANSWER THREE — SPARSE</span><h2>DeepSeek-V3.2: keep attention, but attend sparsely</h2></div></div>
+        <div class="mmeta"><span class="tag inv">671B / 37B</span><span class="tag">DSA</span><span class="tag">TOP-2,048</span><span class="tag">FP8 INDEXER</span><span class="tag">128K CTX</span></div>
+        <p>The third answer keeps full attention's exact retrieval but makes each query look at only a small subset of the cache. DeepSeek Sparse Attention, shipped in V3.2, adds a tiny lightning indexer:</p>
+        <div class="eq rev">$$I_{t,s}=\sum_{j=1}^{H_I}w_{t,j}^I\operatorname{ReLU}\!\left(\bigl(q_{t,j}^I\bigr)^\top k_s^I\right).$$</div>
+        <p>The indexer has a small head dimension (128), few heads, FP8 arithmetic, and non-negative ReLU contributions. The query-dependent weights $w_{t,j}^I$ let different queries weight indexer heads differently.</p>
+      </div>
+      <div class="step" data-scene="dsa" data-phase="2" data-title="TOP-k OF THE CACHE">
+        <p>For each query, the top-$k$ keys by $I_{t,s}$ (2,048 in V3.2) form the attended set:</p>
+        <div class="eq rev">$$\mathcal{S}_t=\operatorname{TopK}_{s\le t}\bigl(I_{t,s},k\bigr),\qquad o_t=\sum_{s\in\mathcal{S}_t}\operatorname{softmax}_s\bigl(a_{t,s}\bigr)v_s.$$</div>
+        <p>At inference, the indexer scores all cached entries (cheap), selects 2,048, and attention runs only over those.</p>
+      </div>
+      <div class="step" data-scene="dsa" data-phase="3" data-title="TRAIN THE SELECTOR BY KL">
+        <p>The selection is discrete, so the main attention loss cannot train the indexer. Instead, the indexer is trained to match the model's own attention distribution with a KL divergence:</p>
+        <div class="eq rev">$$\mathcal{L}_I=\sum_t D_{\mathrm{KL}}\bigl(p_{t,\cdot}\,\big\|\,\tilde p_{t,\cdot}\bigr),\qquad p_{t,s}=\text{main attention probs (detached)},\qquad \tilde p_{t,s}=\operatorname{softmax}_s\bigl(I_{t,s}\bigr).$$</div>
+        <p>This is the key idea: the sparse selector is a learned approximation of the dense attention the model would have computed.</p>
+        <p>DSA reduces attention compute and memory bandwidth, not cache size. The MLA cache still holds every token; the model just does not read all of it. That distinction matters, and it is why V4 needed a second step.</p>
+      </div>
+    </section>
+
+    <!-- ============ 2026 ============ -->
+    <div class="era rev" id="era-2026" data-scene="era26" data-phase="1" data-title="CONVERGENCE, THEN DEPTH">
+      <div class="ey">2026</div>
+      <div class="et">SECTION 05 — CONVERGENCE, THEN A NEW AXIS</div>
+      <div class="es">HYBRID PORTFOLIOS · THE RESIDUAL STREAM · ENTRIES 10–12</div>
+    </div>
+
+    <section id="era26-intro">
+      <div class="step" data-scene="era26" data-phase="1" data-title="THE FOURTH AXIS">
+        <p>The three 2025 answers — local/global schedules, linear recurrences, sparse attention — did not remain separate. By late 2026 the frontier open models combine them, and a fourth design axis appears: the residual stream over depth.</p>
+      </div>
+    </section>
+
+    <section class="model" id="m-nemotron">
+      <div class="step" data-scene="nemotron" data-phase="1" data-title="THE MAMBA-2 HYBRID">
+        <div class="mhead"><span class="midx">10</span><div><span class="sect-kick">2025–26 · INDUSTRIAL RECURRENCE</span><h2>Nemotron 3: the Mamba-2 hybrid, with latent experts</h2></div></div>
+        <div class="mmeta"><span class="tag inv">NANO 31.6B/3.2B</span><span class="tag">52 LAYERS</span><span class="tag">MAMBA-2 + MoE + GQA</span><span class="tag">1M CTX</span><span class="tag">25T TOKENS</span><span class="tag">FULLY OPEN</span></div>
+        <p>Nemotron 3 is the industrial payoff of Mamba's branch. The family is a hybrid of Mamba-2 layers, MoE FFN layers, and a select few GQA attention layers, with 1M context and a fully open recipe. The layer pattern is mostly Mamba-2 and MoE; attention appears only often enough to give exact all-to-all routing. Mamba-2 supplies linear prefill and a fixed-size decode state; the attention layers supply the retrieval path that pure recurrences lack.</p>
+        <p>The released Nemotron 3 Nano 30B-A3B is a useful concrete configuration: 52 layers, width 2,688, 32 query heads and 2 KV heads (GQA), head dimension 128, Mamba state dimension 128, 64 Mamba heads of dimension 64, 128 routed experts with 6 active, 2 shared experts, expert width 1,856, squared-ReLU FFN, sigmoid-gated MLP router, RMSNorm, no biases, no dropout, and no positional embeddings at all. It has 31.6B total parameters, 3.2B active (3.6B including embeddings), was pretrained on 25 trillion tokens, and extends to 1M context through a continued-pretraining mixture of 512K and 4K sequences.</p>
+      </div>
+      <div class="step" data-scene="nemotron" data-phase="2" data-title="NoPE — ORDER WITHOUT EMBEDDINGS">
+        <p>The no-position-embedding choice is striking. Order comes from the Mamba-2 recurrence and the causal masks; the attention layers are NoPE. The report shows the MoE hybrid degrading gracefully on RULER out to 1M where the earlier dense hybrid collapsed. That is a data point for the "do we still need RoPE?" debate, not a settled answer.</p>
+      </div>
+      <div class="step" data-scene="nemotron" data-phase="3" data-title="LatentMoE">
+        <p>The family's architectural novelty is LatentMoE. Standard MoE routes full-width tokens to full-width experts. LatentMoE projects the token from model width $d$ to a smaller latent width $\ell$ (typically $d/\ell\approx4$), routes and computes experts in that space, and projects back:</p>
+        <div class="eq rev">$$z_t=W^\downarrow u_t\in\mathbb{R}^{\ell},\qquad y_t=\sum_{i=1}^{N_s}E_i^{shared}(u_t)+W^\uparrow\left(\sum_{j\in\operatorname{TopK}}g_{j,t}E_j(z_t)\right).$$</div>
+        <p>The savings in all-to-all traffic and expert weight reads are reinvested in more experts and more active experts: $N'=N\cdot d/\ell$, $K'=K\cdot d/\ell$. The routed path's per-token compute stays roughly constant while capacity and specialization rise. The white paper attributes LatentMoE to Super and Ultra, not to Nano; Nano uses standard granular MoE. That distinction is easy to lose and worth keeping.</p>
+        <p>Super and Ultra add MTP layers and are trained with NVFP4, NVIDIA's 4-bit floating-point format with block scaling. Nano is the BF16/FP8-era release. The family also ships open data (more than 10 trillion tokens) and recipes, making it the most transparent of the 2026 frontier entries.</p>
+      </div>
+    </section>
+
+    <section class="model" id="m-v4">
+      <div class="step" data-scene="v4" data-phase="1" data-title="CSA — COMPRESS, THEN SELECT">
+        <div class="mhead"><span class="midx">09<span style="font-size:.45em;-webkit-text-stroke:1.5px var(--ink)">b</span></span><div><span class="sect-kick">2026 · COMPRESS BEFORE YOU SELECT</span><h2>DeepSeek-V4: compress before you select</h2></div></div>
+        <div class="mmeta"><span class="tag inv">PRO 1.6T/49B</span><span class="tag inv">FLASH 284B/13B</span><span class="tag">CSA + HCA</span><span class="tag">mHC</span><span class="tag">MUON</span><span class="tag">1M CTX · 32T+ TOK</span></div>
+        <p>V3.2 made selection cheap but left the cache at full length. V4 attacks both. Compressed Sparse Attention first compresses every $m$ KV entries into one entry using learned compression weights, with two overlapping streams so each raw position influences two compressed entries. The indexer then selects top-$k$ compressed entries, and attention runs over those. Because the candidate sequence is $n/m$ long and the cache stores compressed entries, both the indexer cost and the cache shrink by roughly $m$.</p>
+        <p>In the paper's notation, CSA computes two candidate streams and their weights,</p>
+        <div class="eq rev">$$C^a=HW^{aKV},\quad C^b=HW^{bKV},\qquad Z^a=HW^{aZ},\quad Z^b=HW^{bZ},$$</div>
+        <p>and compresses each window of $m$ entries with normalized weights. The lightning indexer scores compressed entries; the selected entries go through shared-KV MQA and a grouped output projection, which keep the per-head read cost low.</p>
+      </div>
+      <div class="step" data-scene="v4" data-phase="2" data-title="HCA — THE COARSE GLOBAL">
+        <p>Heavily Compressed Attention is the complementary layer: compress with a much larger rate and attend densely over the short compressed sequence, giving every token a coarse global summary. Layers interleave CSA and HCA.</p>
+        <p>The efficiency claim is large: at 1M context, V4 uses about 27% of V3.2's FLOPs and 10% of its KV cache. V4-Pro is 1.6T total / 49B active; V4-Flash is 284B / 13B. Both are trained with Muon and 32T+ tokens.</p>
+      </div>
+      <div class="step" data-scene="v4" data-phase="3" data-title="mHC — THE BIRKHOFF RESIDUAL">
+        <p>V4 also introduces mHC, manifold-constrained hyper-connections, which is the beginning of the depth axis. Instead of a single residual stream, keep $n$ parallel streams $X_l\in\mathbb{R}^{n\times d}$ and mix them with learned matrices:</p>
+        <div class="eq rev">$$X_{l+1}=B_lX_l+C_lF_l(A_lX_l).$$</div>
+        <p>The constraint is on $B_l$: project it onto the Birkhoff polytope of doubly stochastic matrices,</p>
+        <div class="eq rev">$$\mathcal{B}_n=\bigl\{B\ge0:\;B\mathbf{1}=\mathbf{1},\;B^\top\mathbf{1}=\mathbf{1}\bigr\},$$</div>
+        <p>using Sinkhorn–Knopp: exponentiate raw logits, then alternate row and column normalization for 20 iterations. A doubly stochastic residual mixing is non-expansive in the max norm and preserves the all-ones invariant, which keeps the residual stream stable at depth. $A_l$ and $C_l$ remain unconstrained dynamic projections. The overhead is small because $n$ is small (four streams in the paper's studies).</p>
+      </div>
+    </section>
+
+    <section class="model" id="m-k3">
+      <div class="step" data-scene="k3" data-phase="1" data-title="THREE AXES">
+        <div class="mhead"><span class="midx">11</span><div><span class="sect-kick">2026 · THREE AXES AT 2.8T</span><h2>Kimi K3: three axes at 2.8 trillion parameters</h2></div></div>
+        <div class="mmeta"><span class="tag inv">2.78T / 104.2B</span><span class="tag">93 LAYERS</span><span class="tag">3:1 KDA : GATED MLA</span><span class="tag">896 EXP / 16 + 2</span><span class="tag">1M CTX</span><span class="tag">NATIVE MM</span></div>
+        <p>Kimi K3 is the largest open model in the window and the clearest statement of the 2026 design language. The paper organizes the architecture around three axes: sequence, depth, and width.</p>
+      </div>
+      <div class="step" data-scene="k3" data-phase="2" data-title="SEQUENCE — 69 KDA + 24 MLA">
+        <p><strong>Sequence.</strong> Three Kimi Delta Attention layers for every one Gated MLA layer, 93 layers total (69 KDA, 24 Gated MLA). KDA is Kimi Linear's channel-wise-decay delta rule, extended with a full-rank input-dependent output gate and head-wise RMSNorm:</p>
+        <div class="eq rev">$$y_t=W_o\bigl[\operatorname{Sigmoid}(W_gx_t)\odot\operatorname{RMSNorm}(\tilde o_t)\bigr].$$</div>
+        <p>The gated MLA layers are the only ones with a growing KV cache; the KDA layers hold fixed-size states. At serving time, both cache types are packed into one paged pool.</p>
+      </div>
+      <div class="step" data-scene="k3" data-phase="3" data-title="DEPTH — ATTENTION RESIDUALS">
+        <p><strong>Depth.</strong> Attention Residuals replace the fixed residual sum with attention over previous layers. Each layer $l$ has a learnable pseudo-query $w_l$; keys and values are the outputs of previous layers (and the embedding):</p>
+        <div class="eq rev">$$k_i=v_i=\begin{cases}h_1 & i=0\\ f_i(h_i) & 1\le i\le l-1\end{cases},\qquad \alpha_{i\to l}=\frac{\exp\bigl(w_l^\top\operatorname{RMSNorm}(k_i)\bigr)}{\sum_j\exp\bigl(w_l^\top\operatorname{RMSNorm}(k_j)\bigr)},$$</div>
+        <div class="eq rev">$$h_l=\sum_{i=0}^{l-1}\alpha_{i\to l}v_i.$$</div>
+        <p>The RMSNorm in the kernel prevents large-magnitude layers from dominating the weights. Full AttnRes costs $O(L^2d)$ arithmetic, which is cheap for $L&lt;100$, but $O(Ld)$ memory. Block AttnRes partitions the layers into $N$ blocks, summarizes each block by a sum, and attends over block representations plus the current block's partial sum. Memory and communication drop to $O(Nd)$; $N\approx8$ recovers most of the benefit. K3 uses 8 blocks of 12 layers, plus the embedding as a ninth source. The final output layer aggregates all block representations, and inference merges inter-block and intra-block results with online softmax. The effect is a residual stream that is content-addressable over depth: a layer can look back at low-, mid-, and high-level features rather than receiving their uniform sum.</p>
+      </div>
+      <div class="step" data-scene="k3" data-phase="4" data-title="WIDTH — 896 STABLE EXPERTS">
+        <p><strong>Width.</strong> Stable LatentMoE: 896 routed experts, 16 active, 2 shared, in a 3,584-dimensional latent space (half of the 7,168 model width), with expert width 3,072. The routed branch aggregates selected experts, applies RMSNorm before the up-projection, then adds a full-width shared-expert branch:</p>
+        <div class="eq rev">$$y=\sum_{j=1}^{N_s}E_j^{shared}(x)+W^\uparrow\operatorname{RMSNorm}(u).$$</div>
+        <p>The normalization is the "Normalized LatentMoE" fix: the scale of the aggregated routed representation varies with which 16 experts were chosen, and normalizing before the up-projection stabilizes the combination with the full-width shared path.</p>
+        <p>Two stability mechanisms make 896 experts trainable. SiTU-GLU caps both branches of the gated FFN with scaled tanh:</p>
+        <div class="eq rev">$$\operatorname{SiTU\text{-}GLU}(x)=\Bigl[\beta_1\tanh\!\Bigl(\frac{W_gx}{\beta_1}\Bigr)\odot\sigma(W_gx)\Bigr]\odot\Bigl[\beta_2\tanh\!\Bigl(\frac{W_ux}{\beta_2}\Bigr)\Bigr],$$</div>
+        <p>with $\beta_1=4$, $\beta_2=25$. It matches SwiGLU near zero, recovers it as $\beta\to\infty$, and is bounded by $\beta_1\beta_2=100$, which prevents activation explosions in the routed chain. Quantile Balancing replaces bias-step balancing: estimate the expert-load distribution with histograms and set routing thresholds from quantiles, which is robust when balancing nearly a thousand experts.</p>
+        <p>K3's config: 93 layers, 2.78T total, 104.2B active, width 7,168, latent 3,584, expert width 3,072, 96 attention heads, 160K vocabulary, one dense layer, one MTP layer, MoonViT-V2 vision (27 layers, ~0.4B parameters, 2×2 pixel shuffle, up to 3584×3584 images). It was trained with Per-Head Muon and a native multimodal objective from the start. The paper claims about 2.5× overall scaling efficiency over Kimi K2.</p>
+      </div>
+    </section>
+
+    <section class="model" id="m-qwen4">
+      <div class="step" data-scene="qwen4" data-phase="1" data-title="REMOVE THE LAST DENSE LAYER">
+        <div class="mhead"><span class="midx">12</span><div><span class="sect-kick">DEC 4, 2026 · THE ENDPOINT</span><h2>Qwen4: remove the last dense layer</h2></div></div>
+        <div class="mmeta"><span class="tag inv">35B / 3.8B</span><span class="tag inv">+20.5B PLE</span><span class="tag">3 GDN + 1 QSA</span><span class="tag">40 LAYERS</span><span class="tag">256 EXP / 8 + 1</span><span class="tag">1M CTX · MTP · MM</span></div>
+        <p>Qwen4, released on December 4, 2026, is the newest entry and the cleanest closing of the 3:1 hybrid logic. Qwen3-Next had three GDN layers and one dense Gated Attention layer per block. Qwen4 keeps the three GDN layers but replaces the full layer with Qwen Sparse Attention, so no layer in the default block is densely quadratic.</p>
+      </div>
+      <div class="step" data-scene="qwen4" data-phase="2" data-title="QSA — POOLED BLOCK KEYS">
+        <p>QSA pools keys into blocks and scores the blocks:</p>
+        <div class="eq rev">$$\hat k_b=\operatorname{RMSNorm}\!\left(\operatorname{AvgPool}\bigl(k_{p_b:p_b+r-1}\bigr)\right),\qquad s_{t,b}=\frac{q_t^\top\hat k_b}{\sqrt{d_h}},\qquad \mathcal{B}_t=\operatorname{TopK}_{\lceil K/r\rceil}\bigl(s_{t,b}\bigr).$$</div>
+        <p>Each query selects the top $\lceil K/r\rceil$ visible blocks and attends to the exact keys and values inside them. Selection is block-causal. The indexer is cheap because pooling shrinks the candidate set by $r$; attention is $O(K)$ per query; the cache is $O(n)$ only for the one QSA layer in four. Unlike DSA, there is no separate learned per-token indexer and no KL alignment loss in the released description: the pooled block keys are the index. That is a simplification worth noting, and it is one of the details that should be re-checked against the Qwen4 report when it appears.</p>
+      </div>
+      <div class="step" data-scene="qwen4" data-phase="3" data-title="THE GATED 4-STREAM RESIDUAL">
+        <p>The rest of the model: 3 GDN + 1 QSA per 4-layer block, ten blocks (40 layers), 256 routed experts with 8 active plus 1 shared, MTP, 1M context, native multimodal input, and a four-stream gated residual. The residual expands the stream and uses input-dependent gates to read from and write to the four streams, the Qwen analogue of mHC and AttnRes.</p>
+      </div>
+      <div class="step" data-scene="qwen4" data-phase="4" data-title="PLE — CAPACITY WITHOUT FLOPS">
+        <p>Qwen4 also adds about 20.5 billion parameters of PLE n-gram embeddings: sparse lookup tables that inject lexical and local-context features per layer. They cost memory, not dense FLOPs, so the model is 35B total/3.8B active in compute terms but roughly 55B parameters in memory. That is the third capacity axis of 2026: not just expert width, but sparse lookup capacity.</p>
+        <p>Qwen4 is eight days old at the time of writing. It is included as the December-2026 endpoint, not as a proven design. Its influence is prospective.</p>
+      </div>
+    </section>
+
+    <!-- ============ 6 · TABLE ============ -->
+    <section id="matrix" style="padding-top:80px">
+      <div class="step" data-scene="lineage" data-phase="1" data-title="THE LINEAGE GRAPH">
+        <span class="sect-kick">SECTION 06</span>
+        <h2 style="margin-bottom:20px">The twelve, side by side</h2>
+        <div class="twrap rev"><table class="spec">
+          <thead><tr><th>#</th><th>Model</th><th>Year</th><th>Total / active</th><th>Context</th><th>Token mixing</th><th>Width (FFN)</th><th>Depth / residual</th><th>Contribution</th></tr></thead>
+          <tbody>
+            <tr data-jump="m-bart"><td>01</td><td>BART</td><td>2019</td><td>406M</td><td>1K</td><td>Encoder–decoder, cross-attention</td><td>Dense</td><td>Post-norm</td><td>Denoising seq2seq; text infilling</td></tr>
+            <tr data-jump="m-t5"><td>02</td><td>T5</td><td>2019</td><td>11B</td><td>512</td><td>Encoder–decoder</td><td>Dense</td><td>Pre-norm, relative bias</td><td>Text-to-text unification; span corruption; RMSNorm at scale</td></tr>
+            <tr data-jump="m-llama"><td>03</td><td>LLaMA</td><td>2023</td><td>7B–65B</td><td>2K–128K</td><td>Decoder-only, RoPE, GQA</td><td>Dense SwiGLU</td><td>Pre-RMSNorm</td><td>The open block standard</td></tr>
+            <tr data-jump="m-mamba"><td>04</td><td>Mamba</td><td>2023</td><td>130M–2.8B</td><td>2K train</td><td>Selective SSM</td><td>Dense</td><td>Pre-norm</td><td>First credible non-attention LLM layer</td></tr>
+            <tr data-jump="m-mixtral"><td>05</td><td>Mixtral 8x7B</td><td>2023</td><td>46.7B / 12.9B</td><td>32K</td><td>Decoder-only, GQA</td><td>8 experts, top-2</td><td>Pre-RMSNorm</td><td>Open sparse MoE</td></tr>
+            <tr data-jump="m-deepseek"><td>06</td><td>DeepSeek-V2/V3</td><td>2024</td><td>236B/21B; 671B/37B</td><td>128K</td><td>MLA</td><td>Fine-grained MoE + shared; 256/8</td><td>Pre-RMSNorm</td><td>MLA + DeepSeekMoE + aux-free + MTP: the template</td></tr>
+            <tr data-jump="m-gemma"><td>07</td><td>Gemma 3</td><td>2025</td><td>1B–27B</td><td>32K–128K</td><td>5:1 sliding-window/global</td><td>Dense GeGLU</td><td>Pre+post RMSNorm</td><td>Local/global schedule; QK-norm at open scale</td></tr>
+            <tr data-jump="m-hybrid"><td>08</td><td>Qwen3-Next / Kimi Linear</td><td>2025</td><td>80B/3B; 48B/3B</td><td>262K–1M</td><td>3:1 GDN or KDA + full attention</td><td>MoE, 512/10 or similar</td><td>Pre-RMSNorm</td><td>Gated delta-rule hybrid at scale</td></tr>
+            <tr data-jump="m-dsa"><td>09</td><td>DeepSeek-V3.2 / V4</td><td>2025–26</td><td>671B/37B; 1.6T/49B</td><td>128K; 1M</td><td>DSA; CSA + HCA</td><td>MoE</td><td>mHC (V4)</td><td>Learned sparse attention; compression; Birkhoff residual</td></tr>
+            <tr data-jump="m-nemotron"><td>10</td><td>Nemotron 3</td><td>2025–26</td><td>31.6B/3.2B (Nano)</td><td>1M</td><td>Mamba-2 + few GQA + MoE</td><td>Granular MoE; LatentMoE (Super/Ultra)</td><td>Pre-RMSNorm, NoPE</td><td>Open Mamba-2 hybrid; LatentMoE; NVFP4</td></tr>
+            <tr data-jump="m-k3"><td>11</td><td>Kimi K3</td><td>2026</td><td>2.8T / 104B</td><td>1M</td><td>3:1 KDA + Gated MLA</td><td>896 experts, 16 active, latent</td><td>Block AttnRes</td><td>Three-axis scaling; depth attention; stable extreme MoE</td></tr>
+            <tr data-jump="m-qwen4"><td>12</td><td>Qwen4</td><td>2026</td><td>35B/3.8B (+20.5B PLE)</td><td>1M</td><td>3:1 GDN + QSA</td><td>256 experts, 8 active + 1 shared</td><td>4-stream gated residual</td><td>Block-sparse attention with no dense layer; PLE</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tcap">TABLE 01 — CLICK ANY ROW TO JUMP TO ITS ENTRY. THE DIAGRAM SHOWS THE INHERITANCE GRAPH.</p>
+      </div>
+      <div class="step" data-scene="lineage" data-phase="2" data-title="PARTS OUTLIVE SHAPES">
+        <p>The table compresses seven years into one screen. The interesting part is the movement between columns.</p>
+      </div>
+    </section>
+
+    <!-- ============ 7 · SYNTHESIS ============ -->
+    <section id="synthesis" style="padding-top:80px">
+      <div class="step" data-scene="synthesis" data-phase="1" data-title="CAPACITY ≠ COMPUTE">
+        <span class="sect-kick">SECTION 07</span>
+        <h2 style="margin-bottom:20px">What the twelve add up to</h2>
+        <p>Read as a sequence, the twelve models are not twelve different answers. They are five recurring moves, each applied under a tighter budget.</p>
+      </div>
+      <div class="step" data-scene="synthesis" data-phase="2" data-title="MOVE 1 — COMPRESS THE CACHE">
+        <p><strong>1. Compress the cache.</strong> MHA stores a key and value per head. GQA shares KV heads. MLA stores one latent plus a small RoPE key. DSA reads only the top-$k$ entries of that cache. CSA compresses before selecting. QSA pools blocks before scoring. Every step keeps the previous insight and attacks the next term in the cost. The cache went from $O(nhd_h)$ to $O(n(d_c+d_h^R))$ to $O(n/m)$ to a constant state on three of four layers. That is the single most consistent trend in the list.</p>
+      </div>
+      <div class="step" data-scene="synthesis" data-phase="3" data-title="MOVE 2 — SPARSIFY WIDTH">
+        <p><strong>2. Sparsify width.</strong> Mixtral showed that a 47B-parameter model could run like a 13B model. DeepSeekMoE made the experts fine-grained and added shared experts. Nemotron and Kimi moved the routed experts into a latent width so that hundreds of experts were affordable. Qwen4 added sparse n-gram lookup tables that are not FFN experts at all. The direction is always the same: decouple capacity (parameters in memory) from compute (parameters touched per token). The open frontier now runs at 3–4% active parameters, and the limit is not arithmetic but routing, communication, and stability.</p>
+      </div>
+      <div class="step" data-scene="synthesis" data-phase="4" data-title="MOVE 3 — HYBRIDIZE MIXING">
+        <p><strong>3. Hybridize token mixing.</strong> Mamba made recurrence credible; GDN and KDA made it associative and forgetful in the right way; Gemma 3 made local/global scheduling respectable; Qwen3-Next, Kimi Linear, K3, Nemotron 3, and Qwen4 all ship a mix. The ratio is remarkably stable: roughly three cheap layers per one exact global layer, or five local per one global. The exact layer type differs — Mamba-2, GDN, KDA, sliding window — but the schedule is the same idea: pay for exact attention sparingly.</p>
+      </div>
+      <div class="step" data-scene="synthesis" data-phase="5" data-title="MOVE 4 — ENGINEER DEPTH">
+        <p><strong>4. Engineer depth.</strong> This is the genuinely new axis of 2026. Standard residual connections treat depth as a single accumulating stream, which is an RNN-like bottleneck. Hyper-connections widen the stream; mHC constrains the mixing to doubly stochastic matrices; Attention Residuals makes depth content-addressable; Qwen4 gates four streams. The residual connection, unchanged since 2015, became a design object. If the next fork is not in attention or sparsity, it is probably here.</p>
+      </div>
+      <div class="step" data-scene="synthesis" data-phase="6" data-title="MOVE 5 — UNIFY THE REST">
+        <p><strong>5. Unify the rest.</strong> Absolute positions died; RoPE, relative bias, and NoPE split the survivors. Biases died. LayerNorm became RMSNorm. GELU/ReLU became SwiGLU/GeGLU/SiTU-GLU. Dense FFNs became MoE. Separate vision encoders became native multimodal training. Multi-token prediction became a standard auxiliary head and drafter. Million-token context became a target rather than an experiment.</p>
+        <p>What died is as instructive as what survived. The encoder–decoder lost general generation but kept translation, speech, and retrieval. Pure SSMs lost the frontier but became the recurrent half of hybrids. Coarse top-2 MoE lost to fine-grained and latent experts. Absolute position embeddings, linear-layer biases, and post-norm mostly disappeared. No single paper killed them; each was replaced by a cheaper mechanism that did the same job.</p>
+        <p>What remains unresolved is equally clear. Linear recurrences still trail exact attention on some recall and copying tasks; the hybrid ratio is empirical, not derived. Routing hundreds of experts is stable only with new balancing tricks, and the theory of why Quantile Balancing or aux-free bias works is thin. Training at 2.8T parameters is an infrastructure achievement more than a scientific one. And the evaluation of 1M-context models is still immature: RULER and needle tests do not capture whether a model can actually use a million tokens.</p>
+        <div class="pull rev">The architecture has moved faster than the benchmarks.</div>
+      </div>
+    </section>
+
+    <!-- ============ 8 · CODA ============ -->
+    <section id="coda" style="padding-top:80px">
+      <div class="step" data-scene="coda" data-phase="1" data-title="THE QUESTION IN DECEMBER 2026">
+        <span class="sect-kick">SECTION 08 · CODA</span>
+        <h2 style="margin-bottom:20px">The question in December 2026</h2>
+        <p>In 2019 the question was which interface would win: a separate encoder and decoder, or one causal stream. In 2023 it was whether anything could beat the Transformer. In 2024 it was how to make the Transformer cheap enough to serve. In 2026 the question is different, and more interesting: given a fixed inference budget, where should the next unit of capacity go?</p>
+        <p>The twelve models give four competing answers. Put it in the KV cache and attend exactly (MLA, DSA). Put it in experts and sparsify the FFN (Mixtral through Kimi K3). Put it in recurrence and make most layers linear (Mamba through Qwen4). Put it in depth and let layers attend over representations (mHC, AttnRes, gated streams). The frontier models of late 2026 do not choose one. They choose a portfolio: three linear layers and one sparse global layer, hundreds of latent experts, a compressed cache, a multi-stream residual, a million-token context, native vision, and an MTP drafter.</p>
+      </div>
+      <div class="step" data-scene="coda" data-phase="2" data-title="A PORTFOLIO, NOT A WINNER">
+        <p>That portfolio is the real conclusion. The open LLM architecture did not converge on a single better Transformer.</p>
+        <div class="pull rev">It converged on a budget allocation problem, solved differently at each scale.</div>
+        <p>BART and T5 allocated budget to a separate encoder. LLaMA allocated it to a clean dense block and scale. DeepSeek allocated it to cache compression and sparse width. Gemma, Qwen, Kimi, and Nemotron allocated it across layer schedules, expert widths, and depth. Qwen4 allocates some of it to lookup tables that are not compute at all.</p>
+        <p>The next entry, whenever it arrives, will probably not be "attention is all you need" or "attention is dead." It will be a new answer to the same question: which part of the budget was wasted, and what should replace it? The twelve models are the record of how good the field has become at asking that question.</p>
+      </div>
+    </section>
+
+    <!-- ============ APPENDIX ============ -->
+    <section id="appendix" style="padding-top:70px">
+      <h3>Appendix: notation</h3>
+      <table class="note rev">
+        <tr><td>$n$</td><td>sequence length</td></tr>
+        <tr><td>$d$</td><td>model hidden width</td></tr>
+        <tr><td>$h$ / $H$</td><td>number of query heads</td></tr>
+        <tr><td>$h_{kv}$</td><td>number of key/value heads</td></tr>
+        <tr><td>$d_h$</td><td>head dimension</td></tr>
+        <tr><td>$d_c$</td><td>MLA KV latent dimension</td></tr>
+        <tr><td>$d_h^R$</td><td>decoupled RoPE key dimension</td></tr>
+        <tr><td>$N$ / $K$</td><td>number of experts / active experts</td></tr>
+        <tr><td>$m$</td><td>compression rate (CSA) or expert split factor</td></tr>
+        <tr><td>$r$</td><td>block size (QSA)</td></tr>
+        <tr><td>$S_t$</td><td>recurrent state (linear attention / SSM)</td></tr>
+        <tr><td>$\alpha_t,\beta_t$</td><td>decay and write gates</td></tr>
+        <tr><td>$\ell$</td><td>latent expert width (LatentMoE)</td></tr>
+        <tr><td>$L$</td><td>number of layers</td></tr>
+      </table>
+    </section>
+
+    <section id="sources" style="padding-top:40px">
+      <h3>Sources</h3>
+      <ul class="srcs rev">
+        <li><b>01 · BART</b> <a href="https://arxiv.org/abs/1910.13461" target="_blank" rel="noopener">arXiv:1910.13461</a></li>
+        <li><b>02 · T5</b> <a href="https://arxiv.org/abs/1910.10683" target="_blank" rel="noopener">arXiv:1910.10683</a></li>
+        <li><b>03 · LLaMA</b> <a href="https://arxiv.org/abs/2302.13971" target="_blank" rel="noopener">2302.13971</a> · <a href="https://arxiv.org/abs/2307.09288" target="_blank" rel="noopener">Llama 2: 2307.09288</a> · <a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">Llama 3: 2407.21783</a></li>
+        <li><b>04 · Mamba</b> <a href="https://arxiv.org/abs/2312.00752" target="_blank" rel="noopener">2312.00752</a> · <a href="https://arxiv.org/abs/2405.21060" target="_blank" rel="noopener">Mamba-2: 2405.21060</a></li>
+        <li><b>05 · Mixtral</b> <a href="https://arxiv.org/abs/2401.04088" target="_blank" rel="noopener">arXiv:2401.04088</a></li>
+        <li><b>06 · DeepSeek</b> <a href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener">V2: 2405.04434</a> · <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">V3: 2412.19437</a></li>
+        <li><b>07 · Gemma 3</b> <a href="https://arxiv.org/abs/2503.19786" target="_blank" rel="noopener">arXiv:2503.19786</a></li>
+        <li><b>08 · Hybrids</b> <a href="https://qwenlm.github.io" target="_blank" rel="noopener">Qwen3-Next: Qwen blog/model cards</a> · <a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear: 2510.26692</a></li>
+        <li><b>09 · DeepSeek sparse</b> <a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">V3.2: 2512.02556</a> · <a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">V4: 2606.19348</a></li>
+        <li><b>10 · Nemotron 3</b> <a href="https://arxiv.org/abs/2512.20856" target="_blank" rel="noopener">2512.20856</a> · <a href="https://arxiv.org/abs/2512.20848" target="_blank" rel="noopener">Nano: 2512.20848</a></li>
+        <li><b>11 · Kimi K3</b> <a href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener">arXiv:2607.24653</a></li>
+        <li><b>12 · Qwen4</b> <a href="https://huggingface.co/Qwen" target="_blank" rel="noopener">Hugging Face blog, December 4, 2026</a></li>
+      </ul>
+      <p style="font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--mut);margin-top:18px">Component references — RoPE, RMSNorm, SwiGLU, GQA, DeltaNet, Gated DeltaNet, DeepSeekMoE, mHC, Attention Residuals, MTP, Muon — are listed with links in <code>99-sources.md</code> in the repository, along with the per-model deep-dive files that this article condenses.</p>
+      <p style="font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--mut)">Compiled December 2026. The 2026 entries are recent enough that their configurations and claims should be re-checked against the linked reports before publication.</p>
+    </section>
+  </article>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="big">End of<br><em>the line.</em></div>
+  <div class="foot-meta">
+    <span>TWELVE MODELS, ONE DIRECTION</span><span>BART 2019 → QWEN4 2026</span><span>COMPILED DECEMBER 2026</span><span>RE-CHECK 2026 CONFIGS AGAINST THE LINKED REPORTS</span>
+  </div>
+  <a class="btn" href="#top">↑ BACK TO THE FORK</a>
+  <div class="keys"><b>I</b> INDEX · <b>M</b> SOUND · <b>N</b>/<b>P</b> NEXT / PREV MODEL · <b>ESC</b> CLOSE · SCROLL DRIVES THE DIAGRAM</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ============================================================
+   SVG SCENE ENGINE — monochrome brutalist blueprint language
+   ============================================================ */
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+function E(t,a,...k){const n=document.createElementNS(NS,t);if(a)for(const q in a)n.setAttribute(q,a[q]);for(const c of k){if(c==null)continue;n.append(typeof c==='string'?document.createTextNode(c):c)}return n}
+function G(p,a){const g=E('g',a);p.append(g);return g}
+function T(p,x,y,s,cls,anchor){return p.appendChild(E('text',{x,y,'class':cls||'lbl','text-anchor':anchor||'middle'},s))}
+function MT(p,x,y,lines,cls,anchor,lh){const t=E('text',{x,y,'class':cls||'lbl2','text-anchor':anchor||'middle'});lines.forEach((s,i)=>t.append(E('tspan',{x,dy:i===0?0:(lh||14)},s)));p.append(t);return t}
+function R(p,x,y,w,h,cls){return p.appendChild(E('rect',{x,y,width:w,height:h,'class':cls||'nr'}))}
+function B(p,x,y,w,h,label,sub,o){o=o||{};const g=G(p,{'class':'box'+(o.inv?' inv':'')+(o.ghost?' ghost':'')});R(g,x,y,w,h,'nr');T(g,x+w/2,y+h/2+(sub?-6:1),label,'lbl');if(sub)T(g,x+w/2,y+h/2+11,sub,'lbl2');return g}
+function CH(p,x,y,s,o){o=o||{};const w=o.w||(s.length*6.9+18),h=o.h||22;const g=G(p,{'class':'chip'+(o.inv?' inv':'')+(o.dim?' dim':'')});R(g,x,y,w,h,'nr');T(g,x+w/2,y+h/2+1,s,'lbl');g._w=w;return g}
+function CHR(p,x,y,arr,o){let cx=x;arr.forEach(s=>{cx+=CH(p,cx,y,s,o)._w+8});return cx}
+function PA(p,d,o){o=o||{};return p.appendChild(E('path',{d,'class':'edge'+(o.flow?' flow':'')+(o.dim?' dim':'')+(o.dash?' dash':'')+(o.thick?' thick':'')+(o.na?' na':'')+(o.cls?' '+o.cls:'')}))}
+function A(p,x1,y1,x2,y2,o){o=o||{};let d;if(o.elbow==='v'){const my=(y1+y2)/2;d=`M${x1},${y1} L${x1},${my} L${x2},${my} L${x2},${y2}`}else if(o.elbow==='h'){const mx=(x1+x2)/2;d=`M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2},${y2}`}else d=`M${x1},${y1} L${x2},${y2}`;return PA(p,d,o)}
+function CURVE(p,x1,y1,cx,cy,x2,y2,o){o=o||{};return PA(p,`M${x1},${y1} Q${cx},${cy} ${x2},${y2}`,o)}
+function PLUS(p,x,y,r){r=r||12;const g=G(p);g.append(E('circle',{cx:x,cy:y,r,'class':'nr'}));PA(g,`M${x-r+4},${y} L${x+r-4},${y} M${x},${y-r+4} L${x},${y+r-4}`,{na:true});return g}
+function DIA(p,cx,cy,w,h,label,sub){const g=G(p,{'class':'box'});g.append(E('polygon',{points:`${cx},${cy-h/2} ${cx+w/2},${cy} ${cx},${cy+h/2} ${cx-w/2},${cy}`,'class':'nr'}));T(g,cx,cy+(sub?-7:1),label,'lbl');if(sub)T(g,cx,cy+9,sub,'lbl2');return g}
+function D(p,min,max,fn){const g=G(p,{'class':'d','data-min':min,'data-max':max==null?99:max});if(fn)fn(g);return g}
+function DOCK(p,min,max,title,fn){const w=G(p,{transform:'translate(20,552)'});const g=D(w,min,max);R(g,0,0,560,154,'dockr');CH(g,12,-11,title,{inv:true});if(fn)fn(g);return g}
+function STRIP(p,x,y,w,types,rh,gap,o){o=o||{};const g=G(p);types.forEach((t,i)=>{const yy=y+i*(rh+gap);const inv=o.inv&&o.inv.includes(t.t);const cls='sl'+(inv?' inv':'')+(t.hatch?' hatch':'')+(t.dim?' dim':'');R(g,x,yy,w,rh,cls);if(t.label&&rh>=14){const tx=T(g,x+w/2,yy+rh/2+1,t.label,'lbl');if(inv)tx.setAttribute('style','fill:#0b0b0a');tx.setAttribute('style',(inv?'fill:#0b0b0a;':'')+'font-size:'+(rh>=26?11:9)+'px')}});return g}
+function rep(pat,n){const out=[];for(let i=0;i<n;i++)pat.forEach(t=>out.push(typeof t==='string'?{t}:Object.assign({},t)));return out}
+function EG(p,x,y,cols,rows,cw,ch,gap,active){const g=G(p);let n=0;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){R(g,x+c*(cw+gap),y+r*(ch+gap),cw,ch,'ex'+(active&&active.has(n)?' on':''));n++}return g}
+function BARH(p,x,y,w,h,r,o){o=o||{};const g=G(p);R(g,x,y,w,h,'frame');const f=R(g,x,y,Math.max(3,w*r),h,'grow');f.setAttribute('style','fill:'+(o.hatch?'url(#hp)':'#f2efe7')+';stroke:#f2efe7;stroke-width:1.2');return g}
+function TOK(p,x,y,arr,o){o=o||{};const g=G(p);let cx=x;arr.forEach(t=>{const w=o.w||(t.s.length*7.4+14);const inv=t.inv;R(g,cx,y,w,26,inv?'nr inv':'nr');const tx=T(g,cx+w/2,y+14,t.s,'lbl');if(inv)tx.setAttribute('style','fill:#0b0b0a');if(t.hatch)g.lastChild.previousSibling.setAttribute('class','hatchr');cx+=w+6});g._w=cx-x;return g}
+function MMx(p,x,y,n,cell,fn){const g=G(p);for(let r=0;r<n;r++)for(let c=0;c<n;c++){const v=fn(r,c);if(v===0)continue;R(g,x+c*cell,y+r*cell,cell-1,cell-1,v===2?'nr inv':'ex'+(v===1?' on':''))}return g}
+
+/* ---------------- scene registry ---------------- */
+const defs={};const order=[];
+function def(id,meta,build){defs[id]=Object.assign({id,phases:1,fig:'—',year:'',era:null,map:null,cap:'',spec:''},meta);defs[id].build=build;order.push(id)}
+
+/* ============ SCENES ============ */
+def('overture',{fig:'00',name:'OVERTURE',year:'2019→2026',spec:'TWELVE ENTRIES · TWO FILTERS · FIVE MOVES',cap:'Essential vs merely inherited.',phases:2},g=>{
+  D(g,1,99,g=>{
+    B(g,30,90,250,290,'','',{}).setAttribute('class','box ghost');
+    T(g,155,120,'OCT 2019','bigtxt').setAttribute('style','font-size:26px');
+    CH(g,80,160,'BART · DENOISING ENC–DEC',{inv:true});CH(g,80,196,'T5 · TEXT-TO-TEXT',{inv:true});
+    MT(g,155,260,['TWO PAPERS, DAYS APART','TWO PLAUSIBLE FUTURES','BOTH ENC–DEC'],'lbl2',null,18);
+    T(g,155,330,'WON PRETRAINING','lbl');T(g,155,350,'LOST THE INTERFACE','lbl2');
+    B(g,320,90,250,290,'','',{});
+    T(g,445,120,'DEC 2026','bigtxt').setAttribute('style','font-size:26px');
+    CH(g,352,160,'KIMI K3 · 2.78T / 104B',{inv:true});
+    MT(g,445,224,['1M TOKEN CONTEXT · NATIVE VISION','3 LINEAR : 1 LATENT-ATTN LAYER','ATTENDS OVER ITS OWN DEPTH','16 OF 896 EXPERTS PER TOKEN'],'lbl2',null,19);
+    CH(g,352,320,'QWEN4 · 3 GDN + 1 QSA',{});
+    A(g,282,235,318,235,{flow:true,thick:true});
+    T(g,300,60,'SEVEN YEARS · ONE DIRECTION','lbl');
+  });
+  D(g,2,99,g=>{
+    T(g,300,440,'EVERY PART TRACES TO ONE OF TWELVE MODELS','lbl');
+    CHR(g,42,470,['NORMALIZATION','POSITION','FFN SHAPE','KV CACHE'],{});
+    CHR(g,86,502,['EXPERT LAYOUT','LAYER SCHEDULE','RESIDUAL STREAM'],{});
+    CH(g,74,560,'WHICH PARTS WERE ESSENTIAL — WHICH MERELY INHERITED',{inv:true,w:452});
+    MT(g,300,620,['NOT A LEADERBOARD. NOT THE LARGEST CHECKPOINTS.','A HISTORY OF DEFAULTS.'],'lbl2',null,18);
+  });
+});
+
+def('rules',{name:'THE FILTER',year:'RULES',spec:'OPEN WEIGHTS · ARCHITECTURE ≠ TRAINING',cap:'Novelty · adoption · durability · inflection.',phases:3},g=>{
+  D(g,1,99,g=>{
+    B(g,170,40,260,48,'CANDIDATE MECHANISM');
+    A(g,300,88,300,126,{flow:true});
+    DIA(g,300,168,190,76,'OPEN WEIGHTS?');
+    A(g,395,168,438,168,{dim:true});T(g,416,156,'NO','lbl2');
+    B(g,440,138,142,62,'GPT-3 · PaLM','GPT-4→6 · GEMINI',{ghost:true});T(g,511,214,'CLAUDE · SWITCH','lbl2');
+    A(g,300,206,300,246,{flow:true});T(g,314,226,'YES','lbl2','start');
+    DIA(g,300,292,200,84,'ARCHITECTURE,','NOT TRAINING?');
+    A(g,400,292,438,292,{dim:true});T(g,419,280,'NO','lbl2');
+    B(g,440,258,142,70,'CHINCHILLA','FLASHATTN · RLHF',{ghost:true});T(g,511,342,'DPO · GRPO · MUON','lbl2');
+    A(g,300,334,300,372,{flow:true});T(g,314,352,'YES','lbl2','start');
+    B(g,150,374,300,62,'WEIGH THE DESIGN','NOVELTY · ADOPTION · DURABILITY · INFLECTION');
+    A(g,300,436,300,468,{flow:true});
+    B(g,190,470,220,56,'THE TWELVE','',{inv:true});
+  });
+  D(g,2,99,g=>{
+    CH(g,430,226,'PAPER ≠ WEIGHTS',{dim:true});
+    CH(g,404,356,'LAW / KERNEL / OPT ≠ ARCH',{dim:true});
+    T(g,300,560,'A MECHANISM LATER MODELS COPY BEATS A BIGGER MODEL THAT COPIES','lbl2');
+  });
+  D(g,3,99,g=>{
+    for(let i=0;i<12;i++)R(g,196+i*18,536,12,12,'ex on');
+    CHR(g,92,592,['2019','2023','2024','2025','2026'],{inv:true});
+    T(g,300,648,'ORGANIZED BY ERA — THE ERAS GENUINELY DIFFER','lbl2');
+  });
+});
+
+function eraScene(id,meta,year,title,sub,entries,models){
+  def(id,Object.assign({name:title,year:String(year),spec:entries,cap:sub,phases:1},meta),g=>{
+    D(g,1,99,g=>{
+      const t=T(g,300,270,String(year),'bigtxt');t.setAttribute('style','font-size:170px;fill:none;stroke:#f2efe7;stroke-width:2.5px');
+      T(g,300,392,title.replace(/^\d+ — /,''),'bigtxt').setAttribute('style','font-size:24px');
+      MT(g,300,432,sub.split(' · '),'lbl2',null,20);
+      T(g,300,486,entries,'lbl');
+      let cx=300-(models.length*118-10)/2;models.forEach(m=>{CH(g,cx,520,m,{inv:true,w:108});cx+=118});
+      R(g,40,620,520,2,'sl inv');
+      T(g,300,660,'SCROLL — THE ARCHITECTURE REBUILDS ITSELF','lbl2');
+    });
+  });
+}
+eraScene('era19',{era:'2019',map:[1,2]},2019,'2019 — THE LAST FORK','TWO PLAUSIBLE FUTURES · ONE INTERFACE WINS','ENTRIES 01–02',['BART','T5']);
+eraScene('era23',{era:'2023',map:[3,5]},2023,'2023 — THE STANDARD','THE BLOCK CRYSTALLIZES · TWO CRACKS: SSM + MoE','ENTRIES 03–05',['LLAMA','MAMBA','MIXTRAL']);
+eraScene('era24',{era:'2024',map:[6,6]},2024,'2024 — THE TEMPLATE','MLA + FINE-GRAINED MoE + MTP','ENTRY 06',['DEEPSEEK']);
+eraScene('era25',{era:'2025',map:[7,9]},2025,'2025 — LONG CONTEXT','THREE ANSWERS: LOCAL · LINEAR · SPARSE','ENTRIES 07–09',['GEMMA 3','GDN / KDA','DSA']);
+eraScene('era26',{era:'2026',map:[10,12]},2026,'2026 — THEN DEPTH','HYBRID PORTFOLIOS · THE RESIDUAL BECOMES A DESIGN OBJECT','ENTRIES 10–12',['NEMOTRON','V4 · K3','QWEN4']);
+
+def('bart',{fig:'01',name:'BART',year:'2019',era:'2019',map:[1,1],spec:'406M · ENC 12 + DEC 12 · W1024 · 16 HEADS · 1K CTX',cap:'Denoising seq2seq; text infilling.',phases:4},g=>{
+  D(g,1,99,g=>{
+    CH(g,160,66,'L = Σ log p( x_t | x_<t , x̃ )',{inv:true,w:280});
+    T(g,130,262,'ENCODER ×12','lbl');T(g,130,282,'BIDIRECTIONAL · NO MASK','lbl2');
+    for(let i=0;i<6;i++)R(g,60,300+i*34,140,26,'sl');
+    T(g,470,262,'DECODER ×12','lbl');T(g,470,282,'CAUSAL + CROSS-ATTN','lbl2');
+    for(let i=0;i<6;i++)R(g,400,300+i*34,140,26,'sl');
+    B(g,95,222,70,26,'H','',{inv:true});
+    A(g,130,298,130,252,{});
+    TOK(g,42,630,[{s:'THE'},{s:'[M]',hatch:true},{s:'CAT'},{s:'[M]',hatch:true},{s:'SAT'}],{w:36});
+    T(g,130,608,'CORRUPTED  x̃ = c(x)','lbl2');
+    A(g,130,624,130,502,{flow:true});
+    TOK(g,382,630,[{s:'THE'},{s:'BIG'},{s:'CAT'}],{w:44});
+    T(g,470,608,'CLEAN PREFIX x_<t','lbl2');
+    A(g,470,624,470,502,{flow:true});
+    TOK(g,376,176,[{s:'THE'},{s:'BIG'},{s:'CAT'},{s:'SAT'},{s:'ON',inv:true}],{w:36});
+    T(g,470,156,'RECONSTRUCTED x','lbl2');
+    A(g,470,298,470,208,{flow:true});
+  });
+  D(g,2,99,g=>{
+    [320,388,456].forEach(y=>CURVE(g,200,y-6,300,y-40,398,y,{flow:true,thick:true}));
+    CH(g,196,536,'Q: DECODER · K,V: ENCODER H',{inv:true,w:210});
+  });
+  DOCK(g,1,1,'THE DENOISING BET',g=>{
+    MT(g,280,52,['BERT’S BIDIRECTIONAL ENCODER + GPT’S CAUSAL DECODER','ARE NOT RIVALS — THEY ARE HALVES OF ONE MODEL.'],'lbl',null,22);
+    CHR(g,86,100,['406M PARAMS','12+12 LAYERS','~160GB TEXT'],{dim:true});
+  });
+  DOCK(g,2,2,'CROSS-ATTENTION',g=>{
+    MT(g,280,50,['A SUMMARY TOKEN LOOKS AT EVERY SOURCE POSITION','AT EVERY DECODING STEP.'],'lbl',null,22);
+    CH(g,116,96,'THE ARCHITECTURAL DIFFERENCE FROM GPT',{inv:true,w:328});
+  });
+  DOCK(g,3,3,'FIVE CORRUPTIONS, ONE MODEL',g=>{
+    CHR(g,26,34,['MASK','DELETE','INFILL','PERMUTE','ROTATE'],{inv:true});
+    MT(g,280,92,['MASK/DELETE: TOKENS · INFILL: SPANS (λ=3 POISSON)','PERMUTE/ROTATE: DOCUMENT STRUCTURE'],'lbl2',null,20);
+    T(g,280,132,'INFILLING TEACHES SPAN-LEVEL PLANNING','lbl');
+  });
+  DOCK(g,4,4,'THE ONE THAT SURVIVED',g=>{
+    TOK(g,26,36,[{s:'the'},{s:'[M]',inv:true},{s:'cat'},{s:'sat'}],{w:52});
+    A(g,262,49,306,49,{flow:true});
+    TOK(g,310,36,[{s:'the'},{s:'big',inv:true},{s:'black',inv:true},{s:'cat'},{s:'sat'}],{w:46});
+    T(g,280,96,'SPAN → ONE MASK: PREDICT HOW MANY + WHAT','lbl2');
+    CH(g,74,116,'ANCESTOR OF T5 SPANS + FILL-IN-THE-MIDDLE',{inv:true,w:412});
+  });
+});
+
+def('t5',{fig:'02',name:'T5',year:'2019',era:'2019',map:[2,2],spec:'11B · 24+24 LAYERS · FFN 65,536 · 128 HEADS · VOCAB 32,128',cap:'Text-to-text unification; span corruption.',phases:4},g=>{
+  D(g,1,99,g=>{
+    T(g,300,52,'EVERY TASK IS A STRING → A STRING','lbl');
+    [['translate en→de: …',86],['sst2 sentence: …',146],['question: … context: …',206]].forEach(a=>{B(g,20,a[1],172,36,a[0],'',{ghost:false});A(g,192,a[1]+18,214,166,{elbow:'h',dim:true})});
+    B(g,214,120,172,92,'T5','ENC–DEC · ONE OBJECTIVE',{inv:true});
+    [['Das ist gut.',86],['positive',146],['Paris',206]].forEach(a=>{B(g,408,a[1],172,36,a[0],'');A(g,386,166,408,a[1]+18,{elbow:'h',flow:true})});
+    CHR(g,58,296,['RMSNorm (NO MEAN-SUB)','TIED EMBEDDINGS','NO BIASES'],{});
+    T(g,300,352,'NO TASK HEAD · NO REGRESSION HEAD · NO ARCH BRANCH','lbl2');
+    CH(g,120,388,'THE PROMPT IS THE INTERFACE',{inv:true,w:360});
+    T(g,300,470,'CONCEPTUAL ANCESTOR OF THE INSTRUCTION PROMPT','lbl2');
+  });
+  DOCK(g,1,1,'ONE OBJECTIVE',g=>{
+    MT(g,280,52,['SPAN CORRUPTION, MEAN LENGTH 3','PLAIN CROSS-ENTROPY OVER TARGET TOKENS'],'lbl',null,22);
+    CH(g,140,100,'SENTINELS INCLUDED IN THE LOSS',{dim:true,w:280});
+  });
+  DOCK(g,2,2,'RELATIVE POSITION BIAS',g=>{
+    let x=36;for(let i=0;i<16;i++){R(g,x,66,9,40,'sl');x+=11}
+    x+=10;for(let i=0;i<16;i++){const w=9+i*1.3;R(g,x,66,w,40,'sl');x+=w+3}
+    T(g,110,122,'16 FINE BUCKETS','lbl2');T(g,390,122,'16 LOG-SPACED','lbl2');
+    CH(g,120,26,'a_ij = q_i·k_j + b[β(i−j)]',{inv:true,w:320});
+    T(g,280,142,'≤32 SCALARS PER LAYER — NOT A FULL POSITION MATRIX','tiny');
+  });
+  DOCK(g,3,3,'SPAN CORRUPTION',g=>{
+    TOK(g,36,32,[{s:'x₁'},{s:'x₂'},{s:'⟨S₁⟩',inv:true},{s:'x₇'},{s:'x₈'}],{w:50});
+    T(g,160,20,'INPUT','tiny');
+    A(g,300,45,336,45,{flow:true});
+    TOK(g,340,32,[{s:'⟨S₁⟩',inv:true},{s:'x₃'},{s:'x₄'},{s:'x₅'},{s:'x₆'}],{w:40});
+    T(g,440,20,'TARGET','tiny');
+    MT(g,280,102,['UNIQUE SENTINELS ⇒ THE MODEL LEARNS','WHERE EACH SPAN BEGINS AND ENDS'],'lbl2',null,20);
+  });
+  DOCK(g,4,4,'PARTS OUTLIVE THE SHAPE',g=>{
+    CHR(g,26,32,['RMSNorm → STANDARD','TIED EMB → STANDARD','REL-BIAS → STANDARD'],{});
+    CH(g,26,66,'ENCODER HALF → EMBEDDINGS · RERANKERS · SPEECH',{});
+    CH(g,26,100,'GPT-3 ICL ⇒ DECODER-ONLY FRONTIER',{inv:true});
+    T(g,280,140,'WON PRETRAINING · LOST THE INTERFACE','tiny');
+  });
+});
+
+def('fork',{name:'WHY THE FORK RESOLVED',year:'2020',era:'2019',map:[1,2],spec:'IN-CONTEXT LEARNING ⇒ ONE CAUSAL STREAM',cap:'Enc–dec retreats to speech, translation, retrieval.',phases:2},g=>{
+  D(g,1,99,g=>{
+    B(g,210,44,180,50,'2019','THE FORK',{inv:true});
+    A(g,255,94,155,168,{elbow:'v'});A(g,345,94,445,168,{elbow:'v'});
+    R(g,30,170,250,330,'frame');T(g,155,196,'ENCODER–DECODER','lbl');
+    B(g,58,224,84,56,'ENC');B(g,168,224,84,56,'DEC');
+    A(g,142,252,166,252,{flow:true});
+    MT(g,155,320,['CLEAR INPUT → CLEAR OUTPUT','TRANSLATE · SUMMARIZE','QA FROM A PASSAGE'],'lbl2',null,20);
+    CH(g,52,414,'CONDITION ON A','dim');CH(g,52,442,'SEPARATE OBJECT',{dim:true});
+    R(g,320,170,250,330,'frame');T(g,445,196,'DECODER-ONLY','lbl');
+    for(let i=0;i<4;i++)R(g,400,222+i*30,90,22,'sl');
+    CURVE(g,492,240,540,270,492,306,{flow:true});
+    T(g,534,270,'ICL','lbl2');
+    MT(g,445,384,['THE TASK IS WHATEVER COMES NEXT','INCLUDING TASKS NEVER SPECIFIED','ONE CAUSAL STREAM'],'lbl2',null,20);
+    T(g,300,536,'CONDITIONING BECOMES TEXT IN THE SAME STREAM','lbl');
+  });
+  D(g,2,99,g=>{
+    R(g,316,166,258,338,'winframe');
+    CH(g,368,140,'THE DEFAULT',{inv:true,w:154});
+    R(g,30,170,250,330,'frame dash');
+    CH(g,60,510,'RETREATS — NOT DIES',{dim:true});
+  });
+  DOCK(g,2,2,'WHERE THE ENCODER WENT',g=>{
+    CHR(g,44,36,['SPEECH RECOGNITION','TRANSLATION','RETRIEVAL'],{inv:true});
+    MT(g,280,96,['THE INPUT/OUTPUT DISTINCTION IS REAL THERE.','THE ENCODER HALF BECAME THE EMBEDDING INDUSTRY.'],'lbl2',null,20);
+    T(g,280,138,'NEXT: THE MODEL THAT MADE THE CAUSAL STACK A COMMODITY','tiny');
+  });
+});
+
+def('llama',{fig:'03',name:'LLaMA',year:'2023',era:'2023',map:[3,3],spec:'7B–65B · 2K→128K CTX · RMSNorm · RoPE · SwiGLU · GQA',cap:'The open block standard.',phases:5},g=>{
+  D(g,1,99,g=>{
+    T(g,95,66,'THE STACK','lbl');T(g,95,84,'×32 LAYERS','lbl2');
+    for(let i=0;i<10;i++)R(g,40,100+i*38,110,30,'sl'+(i===4?' inv':''));
+    T(g,95,505,'↑ LOGITS (TIED EMB)','lbl2');
+    TOK(g,44,524,[{s:'x₁'},{s:'x₂'},{s:'x₃'}],{w:30});
+    A(g,95,522,95,486,{flow:true});
+    A(g,150,266,208,266,{elbow:'h',dash:true});
+    R(g,208,56,372,486,'frame');CH(g,222,44,'ONE BLOCK',{inv:true});
+    B(g,330,84,120,26,'x','',{ghost:true});
+    B(g,300,128,180,34,'RMSNorm','');
+    B(g,300,182,180,54,'ATTENTION','RoPE · GQA · CAUSAL');
+    PLUS(g,390,268);
+    B(g,300,296,180,34,'RMSNorm','');
+    B(g,300,350,180,54,'SwiGLU FFN','W_d( Swish(W_g x) ⊙ W_u x )');
+    PLUS(g,390,436);
+    B(g,330,462,120,26,'z','',{ghost:true});
+    A(g,390,110,390,126,{});A(g,390,162,390,180,{});A(g,390,236,390,254,{});
+    A(g,390,282,390,294,{});A(g,390,330,390,348,{});A(g,390,404,390,422,{});A(g,390,450,390,460,{});
+    T(g,390,568,'','lbl2');
+  });
+  D(g,2,99,g=>{
+    PA(g,'M390,116 L520,116 L520,268 L404,268',{flow:true});
+    PA(g,'M390,288 L520,288 L520,436 L404,436',{flow:true});
+    CH(g,222,516,'PRE-NORM · RESIDUAL SKIPS',{inv:true,w:230});
+  });
+  DOCK(g,1,1,'NOT NEW — COMBINED, SCALED, RELEASED',g=>{
+    CHR(g,26,36,['RMSNorm ’19','SwiGLU ’20','RoPE ’21','GQA ’23'],{});
+    MT(g,280,96,['THE CONTRIBUTION: A PERMISSIVE COMMON STARTING POINT.','THE MOST REPLICATED ARCHITECTURE IN LM HISTORY.'],'lbl2',null,20);
+    T(g,280,138,'EVERY LATER ENTRY = AN ARGUMENT ABOUT WHICH PART TO REPLACE','tiny');
+  });
+  DOCK(g,2,2,'THE BLOCK, WRITTEN OUT',g=>{
+    CH(g,96,30,'y = x + Attn( RMSNorm(x) )',{inv:true,w:368});
+    CH(g,96,64,'z = y + FFN( RMSNorm(y) )',{inv:true,w:368});
+    MT(g,280,116,['NO BIASES · NO ABSOLUTE POSITIONS','LOGITS = FINAL RMSNorm STATE × TIED EMBEDDING'],'lbl2',null,20);
+  });
+  DOCK(g,3,3,'SwiGLU — THE GATE BRANCH',g=>{
+    B(g,26,58,52,30,'x','');
+    A(g,78,66,120,42,{elbow:'h'});A(g,78,80,120,102,{elbow:'h'});
+    B(g,122,26,120,32,'W_g → Swish','');B(g,122,88,120,32,'W_u','');
+    A(g,242,42,282,66,{elbow:'h'});A(g,242,104,282,80,{elbow:'h'});
+    PLUS(g,296,73);
+    A(g,308,73,340,73,{flow:true});
+    B(g,342,58,90,32,'W_d','');
+    A(g,432,73,466,73,{flow:true});T(g,492,74,'y','lbl');
+    CH(g,120,124,'HIDDEN ≈ 8d/3 · 11,008 @ d=4096',{dim:true,w:320});
+  });
+  DOCK(g,4,4,'RoPE — ROTATE Q AND K',g=>{
+    [[110,'rotA','q̃_m = R_m q'],[218,'rotB','k̃_n = R_n k']].forEach(a=>{
+      const w=G(g,{transform:`translate(${a[0]},72)`});
+      w.append(E('circle',{cx:0,cy:0,r:30,'class':'frame'}));
+      const r=G(w,{'class':'rot '+a[1]});
+      PA(r,'M0,0 L26,0',{thick:true});
+      T(w,0,52,a[2],'lbl2');
+    });
+    CH(g,292,30,'q̃ᵀk̃ = qᵀ R_(n−m) k',{inv:true,w:240});
+    MT(g,412,80,['RELATIVE DISTANCE ONLY','BASE 10K → 500K (LLAMA 3)','NTK / YaRN RESCALE FREQS'],'lbl2',null,20);
+  });
+  DOCK(g,5,5,'GQA — SHARE THE KV HEADS',g=>{
+    for(let i=0;i<8;i++){R(g,40+i*34,28,26,22,'sl');}
+    T(g,172,18,'8 QUERY HEADS','tiny');
+    R(g,74,96,60,26,'sl inv');R(g,210,96,60,26,'sl inv');
+    T(g,172,138,'2 KV HEADS','tiny');
+    for(let i=0;i<8;i++)A(g,53+i*34,50,i<4?104:240,94,{dim:true});
+    CH(g,330,32,'KV CACHE ÷ H/H_kv',{inv:true,w:200});
+    MT(g,430,84,['L2-70B: 64Q / 8KV','L3-8B: 32Q / 8KV','L3.1-405B: 128Q / 8KV'],'lbl2',null,20);
+  });
+});
+
+def('mamba',{fig:'04',name:'MAMBA',year:'2023',era:'2023',map:[4,4],spec:'130M–2.8B · STATE N=16 · 2K TRAIN CTX · EXPANSION ×2',cap:'First credible non-attention LLM layer.',phases:4},g=>{
+  D(g,1,99,g=>{
+    CH(g,140,86,'h_t = A·h_(t−1) + B·x_t   ·   y_t = C·h_t',{inv:true,w:320});
+    B(g,36,296,72,32,'x_t','');
+    B(g,150,296,64,32,'B','');
+    PLUS(g,262,312);
+    B(g,300,288,94,48,'h_t','STATE N=16',{inv:true});
+    B(g,432,296,64,32,'C','');
+    B(g,524,296,56,32,'y_t','');
+    A(g,108,312,148,312,{flow:true});A(g,214,312,248,312,{flow:true});
+    A(g,274,312,298,312,{flow:true});A(g,394,312,430,312,{flow:true});A(g,496,312,522,312,{flow:true});
+    PA(g,'M347,286 L347,238 L262,238 L262,298',{flow:true});
+    T(g,304,224,'A · h_(t−1)','lbl2');
+    T(g,300,388,'FIXED-SIZE STATE — NO GROWING KV CACHE','lbl');
+  });
+  D(g,2,99,g=>{
+    B(g,140,432,72,30,'B_t','',{inv:true});B(g,248,432,72,30,'C_t','',{inv:true});B(g,356,432,72,30,'Δ_t','',{inv:true});
+    A(g,72,330,166,430,{dash:true,elbow:'v'});A(g,72,330,280,430,{dash:true,elbow:'v'});A(g,72,330,388,430,{dash:true,elbow:'v'});
+    A(g,176,430,176,330,{dim:true});A(g,284,430,460,330,{dim:true,elbow:'v'});A(g,392,430,350,240,{dim:true,elbow:'v'});
+    CH(g,120,494,'INPUT-DEPENDENT ⇒ SELECTIVE',{inv:true,w:290});
+    T(g,470,447,'Δ = softplus(Wx+b)','lbl2');
+    T(g,300,536,'Ā = exp(ΔA) — ZERO-ORDER HOLD','lbl2');
+  });
+  DOCK(g,1,1,'SCAN TO TRAIN, O(1) TO GENERATE',g=>{
+    for(let i=0;i<8;i++)R(g,40+i*30,60-i*4,22,20+i*4,'sl');
+    T(g,150,120,'TRAIN: ASSOCIATIVE PARALLEL SCAN','lbl2');
+    BARH(g,320,44,200,18,1,{hatch:true});T(g,420,32,'KV CACHE: GROWS WITH n','tiny');
+    BARH(g,320,92,200,18,0.12,{});T(g,420,80,'SSM STATE: FIXED','tiny');
+    T(g,420,132,'DECODE: O(1) PER TOKEN','lbl2');
+  });
+  DOCK(g,2,2,'Δ DECIDES WHAT TO REMEMBER',g=>{
+    PA(g,'M40,40 Q90,44 130,96 L240,100',{na:true,thick:true});
+    T(g,140,124,'LARGE Δ → DECAY FAST (FORGET)','lbl2');
+    PA(g,'M310,40 Q420,46 540,66',{na:true,thick:true});
+    T(g,424,124,'SMALL Δ → PRESERVE (REMEMBER)','lbl2');
+    T(g,280,26,'B_t WRITES · C_t READS · Δ_t FORGETS',{inv:true});
+  });
+  DOCK(g,3,3,'THE BLOCK · MAMBA-2',g=>{
+    B(g,26,44,92,36,'CONV1D','CAUSAL');A(g,118,62,146,62,{flow:true});
+    B(g,148,44,120,36,'SELECTIVE SSM','');
+    PLUS(g,300,62);A(g,268,62,286,62,{flow:true});
+    B(g,148,96,120,28,'GATE BRANCH','',{ghost:true});A(g,268,110,300,76,{elbow:'h',dim:true});
+    A(g,312,62,340,62,{flow:true});T(g,362,62,'y','lbl');
+    MT(g,448,50,['MAMBA-2: SSM ≡ STRUCTURED','MASKED ATTENTION (SSD)','TENSOR-CORE CHUNKS'],'lbl2',null,20);
+    T(g,448,120,'THE VERSION HYBRIDS USE','tiny');
+  });
+  DOCK(g,4,4,'THE REAL LEGACY — THE HYBRID',g=>{
+    const types=[{t:'R',label:'REC'},{t:'R',label:'REC'},{t:'R',label:'REC'},{t:'A',label:'FULL',inv:true}];
+    STRIP(g,40,26,120,types,24,6,{inv:['A']});
+    MT(g,350,52,['PURE SSMs: GOOD PERPLEXITY, WEAK EXACT RECALL.','EVERY FRONTIER AFTER 2024: RECURRENCE FOR MOST','LAYERS + A FEW FULL-ATTENTION LAYERS.'],'lbl2',null,22);
+    CH(g,236,116,'MAMBA OPENED THE BRANCH',{inv:true,w:230});
+  });
+});
+
+def('mixtral',{fig:'05',name:'MIXTRAL 8×7B',year:'2023',era:'2023',map:[5,5],spec:'46.7B TOTAL / 12.9B ACTIVE · 8 EXPERTS · TOP-2 · 32K CTX',cap:'Open sparse MoE.',phases:4},g=>{
+  D(g,1,99,g=>{
+    B(g,36,110,84,32,'TOKEN x','');
+    DIA(g,196,126,130,64,'ROUTER','softmax(xW_g)');
+    A(g,120,126,130,126,{flow:true});
+    R(g,30,214,540,150,'frame dash');
+    T(g,300,206,'ATTENTION · NORMS · EMBEDDINGS — SHARED','lbl2');
+    for(let i=0;i<8;i++)B(g,44+i*66,238,56,74,'E'+(i+1),'SwiGLU');
+    for(let i=0;i<8;i++){A(g,196,158,72+i*66,236,{dim:true});A(g,72+i*66,312,300,404,{dim:true})}
+    PLUS(g,300,418);
+    A(g,300,430,300,458,{flow:true});
+    B(g,268,460,64,28,'y','',{inv:true});
+    T(g,300,522,'y = Σ R_i(x)·E_i(x)  OVER TOP-2','lbl');
+  });
+  D(g,2,99,g=>{
+    [2,6].forEach(i=>{R(g,44+i*66,238,56,74,'nr inv');T(g,72+i*66,268,'E'+(i+1),'lbl').setAttribute('style','fill:#0b0b0a');T(g,72+i*66,286,'SwiGLU','lbl2').setAttribute('style','fill:#26241f');
+      A(g,196,158,72+i*66,236,{flow:true,thick:true});A(g,72+i*66,312,300,404,{flow:true,thick:true})});
+    CH(g,150,376,'g=0.62',{inv:true,w:80});CH(g,384,376,'g=0.38',{inv:true,w:80});
+    T(g,300,548,'47B CAPACITY AT 13B PER-TOKEN COMPUTE','lbl2');
+  });
+  DOCK(g,1,1,'SPARSITY YOU COULD DOWNLOAD',g=>{
+    MT(g,280,50,['MoE IS OLDER THAN EVERY MODEL ON THIS LIST.','MIXTRAL WAS THE FIRST STRONG, OPENLY LICENSED','MoE THAT ANYONE COULD RUN.'],'lbl2',null,22);
+    CH(g,150,116,'APACHE-2.0 · 8 EXPERTS · TOP-2',{inv:true,w:260});
+  });
+  DOCK(g,3,3,'THE BALANCING PRESSURE',g=>{
+    const hs=[.9,.3,.75,.2,.5,.85,.35,.6];
+    hs.forEach((h,i)=>{R(g,44+i*40,110-h*70,26,h*70,'sl')});
+    PA(g,'M36,75 L360,75',{dash:true,na:true,dim:true});
+    T(g,200,128,'f_i · P_i — PUSHED TOWARD UNIFORM','lbl2');
+    CH(g,382,34,'L_aux = αN Σ f_i·P_i',{inv:true,w:160});
+    MT(g,462,84,['GRADIENT FLOWS VIA P_i','LATER: z-LOSS, THEN','DEEPSEEK’S AUX-FREE BIAS'],'lbl2',null,20);
+  });
+  DOCK(g,4,4,'THE SERVING TRADE',g=>{
+    T(g,120,30,'WEIGHTS IN MEMORY','tiny');BARH(g,36,40,300,24,1,{hatch:true});T(g,352,52,'46.7B','lbl');
+    T(g,120,86,'ACTIVE PER TOKEN','tiny');BARH(g,36,96,300,24,0.276,{});T(g,352,108,'12.9B','lbl');
+    CH(g,396,40,'MEMORY-HEAVY',{inv:true,w:140});CH(g,396,72,'COMPUTE-LIGHT',{inv:true,w:140});
+    T(g,466,122,'≈ L2-70B @ 1/5 ACTIVE','lbl2');
+  });
+});
+
+def('deepseek',{fig:'06',name:'DEEPSEEK-V2/V3',year:'2024',era:'2024',map:[6,6],spec:'V3: 671B/37B · 256 EXP / 8+1 · MLA · MTP · FP8 · 128K',cap:'The efficiency template everyone copied.',phases:5},g=>{
+  D(g,1,99,g=>{
+    T(g,300,52,'MULTI-HEAD LATENT ATTENTION','lbl');
+    B(g,36,138,70,32,'h_t','');
+    B(g,138,138,88,32,'W↓ KV','');
+    B(g,258,130,86,48,'c^KV','512',{inv:true});
+    B(g,138,206,88,32,'W_KR','');
+    B(g,258,206,86,34,'k^R','RoPE · 64');
+    A(g,106,154,136,154,{flow:true});A(g,226,154,256,154,{flow:true});
+    A(g,71,170,136,222,{elbow:'v',dim:true});A(g,226,222,256,222,{flow:true});
+    B(g,376,96,84,30,'W↑ K','');B(g,376,166,84,30,'W↑ V','');
+    A(g,344,142,374,111,{elbow:'h'});A(g,344,166,374,181,{elbow:'h'});
+    for(let i=0;i<5;i++){R(g,492,84+i*15,72,10,'sl');R(g,492,168+i*15,72,10,'sl');A(g,460,111,490,89+i*15,{dim:true});A(g,460,181,490,173+i*15,{dim:true})}
+    T(g,528,70,'k^C HEADS','tiny');T(g,528,254,'v^C HEADS','tiny');
+    CH(g,36,282,'QUERIES: c^Q → q^C + RoPE q^R',{dim:true,w:250});
+    CH(g,306,282,'a = (qC·kC + qR·kR) / √(d_h+d_h^R)',{dim:true,w:270});
+    T(g,166,330,'ONE LATENT PER TOKEN — NOT PER HEAD','lbl2');
+  });
+  D(g,2,2,g=>{
+    CH(g,120,308,'CACHE = c^KV + k^R ONLY',{inv:true,w:230});
+  });
+  D(g,3,99,g=>{
+    R(g,20,352,560,190,'frame');CH(g,32,340,'DeepSeekMoE',{inv:true});
+    B(g,36,382,104,58,'SHARED ×1','ALWAYS ON',{inv:true});
+    EG(g,170,372,16,4,20,20,4,new Set([3,9,14,22,27,38,45,56]));
+    T(g,362,470,'256 ROUTED · 8 ACTIVE (V3) — ×256 SHOWN 64','lbl2');
+    B(g,36,472,104,30,'ROUTER','');
+    A(g,140,487,168,430,{elbow:'h',flow:true});
+    A(g,556,414,556,470,{dim:true});
+    B(g,486,486,70,26,'y','',{inv:true});
+    A(g,362,462,486,497,{elbow:'h',flow:true});
+    A(g,88,440,88,470,{dim:true});
+  });
+  DOCK(g,1,1,'THE CACHE, BY THE NUMBERS',g=>{
+    T(g,140,30,'MHA: 2·n·h·d_h·ℓ VALUES / TOKEN','tiny');
+    BARH(g,36,40,440,22,1,{hatch:true});T(g,510,51,'1.97M','lbl');
+    T(g,140,86,'MLA: (d_c + d_h^R)·ℓ','tiny');
+    BARH(g,36,96,440,22,0.018,{});T(g,510,107,'34,560','lbl');
+    T(g,280,140,'≈1.8% OF THE CACHE · PAPER: −93.3% VS ITS 67B DENSE BASELINE','tiny');
+  });
+  DOCK(g,2,2,'THE ABSORPTION IDENTITY',g=>{
+    CH(g,60,28,'(q^C)ᵀ W^UK c^KV = (W^UKᵀ q^C)ᵀ c^KV',{inv:true,w:440});
+    PA(g,'M60,84 L250,84',{dash:true,dim:true});
+    PA(g,'M140,74 L170,94 M170,74 L140,94',{na:true});
+    T(g,155,110,'NEVER MATERIALIZE k^C','lbl2');
+    A(g,310,84,470,84,{flow:true,thick:true});
+    T(g,390,110,'ABSORB W^UK INTO THE QUERY','lbl2');
+    T(g,280,138,'W^UV ABSORBS INTO THE OUTPUT PROJECTION — POSITION VIA DECOUPLED k^R','tiny');
+  });
+  DOCK(g,3,3,'FINE-GRAINED + SHARED',g=>{
+    CH(g,56,28,'C(mN, mK) ≫ C(N, K) — MORE COMBINATIONS',{inv:true,w:448});
+    MT(g,280,80,['V2: 160 ROUTED / 6 + 2 SHARED · W5120 · 60L','V3: 256 / 8 + 1 · W7168 · 61L (3 DENSE + 58 MoE)'],'lbl2',null,22);
+    T(g,280,132,'671B TOTAL · 37B ACTIVE · 14.8T TOKENS · NODE-LIMITED ROUTING','tiny');
+  });
+  DOCK(g,4,4,'AUX-LOSS-FREE BALANCING',g=>{
+    R(g,26,26,240,102,'frame dash');T(g,146,18,'OUTSIDE THE GRADIENT PATH','tiny');
+    B(g,40,44,96,32,'LOAD','MONITOR');B(g,158,44,94,32,'b_j ± γ','γ=0.001',{inv:true});
+    A(g,136,60,156,60,{flow:true});
+    CH(g,300,30,'TOP-K BY  s + b',{w:180});
+    CH(g,300,64,'GATE FROM  s  ALONE',{inv:true,w:180});
+    T(g,412,110,'NOT softmax(s+b)','lbl2');
+    T(g,146,112,'TINY SEQ-LOSS α=0.0001 REMAINS','tiny');
+  });
+  DOCK(g,5,5,'MTP — AND THE 2024 HINGE',g=>{
+    B(g,26,40,70,30,'h_t','');
+    B(g,140,26,90,28,'MAIN','→ t+1');B(g,140,66,90,28,'MTP','→ t+2',{inv:true});
+    A(g,96,50,138,40,{elbow:'h'});A(g,96,60,138,80,{elbow:'h',flow:true});
+    B(g,26,96,110,26,'+ emb(t+1)','',{ghost:true});A(g,136,109,160,96,{elbow:'h',dim:true});
+    CH(g,270,30,'λ=0.3 · D=1',{w:120});
+    CH(g,270,62,'SPECULATIVE DRAFTER',{inv:true,w:180});
+    MT(g,430,44,['FP8 · DUAL-PIPE','2.788M H800-HRS','14.8T TOKENS'],'lbl2',null,20);
+    T(g,300,132,'AFTER V3: “MLA + FINE-GRAINED MoE + MTP” IS THE OPEN TEMPLATE','tiny');
+  });
+});
+
+def('gemma',{fig:'07',name:'GEMMA 3',year:'2025',era:'2025',map:[7,7],spec:'27B · 62 LAYERS: 52 LOCAL + 10 GLOBAL · W=1,024 · 128K',cap:'Local/global schedule; QK-norm at open scale.',phases:3},g=>{
+  D(g,1,99,g=>{
+    T(g,130,44,'THE 5:1 SCHEDULE','lbl');
+    const types=[];for(let i=0;i<62;i++)types.push({t:i%6===5?'G':'L'});
+    STRIP(g,70,58,120,types,6,2,{inv:['G']});
+    T(g,130,568,'62 LAYERS — 27B','lbl2');
+    CHR(g,260,80,['LOCAL ×52'],{});T(g,420,92,'SLIDING WINDOW W=1,024','lbl2');
+    CHR(g,260,120,['GLOBAL ×10'],{inv:true});T(g,432,132,'FULL CAUSAL ATTENTION','lbl2');
+    MT(g,400,200,['LOCAL CACHE CAPPED AT THE WINDOW','ONLY GLOBAL LAYERS GROW WITH n','128K CACHE: SEVERAL × SMALLER'],'lbl2',null,22);
+    CH(g,260,282,'DEFAULT OPEN DENSE MODEL',{inv:true,w:250});
+    T(g,385,330,'27B FITS ONE ACCELERATOR @ 4-BIT','lbl2');
+  });
+  D(g,3,3,g=>{
+    CH(g,260,392,'GLOBAL LAYERS STILL O(n²)',{inv:true,w:240});
+    T(g,380,438,'AT 1M, ONE-IN-SIX IS TOO MUCH','lbl2');
+    for(let i=5;i<62;i+=6){const y=58+i*8;R(g,66,y-2,128,10,'winframe')}
+  });
+  DOCK(g,1,1,'THE CACHE ARGUMENT',g=>{
+    T(g,150,30,'ALL-GLOBAL CACHE @128K','tiny');BARH(g,36,40,380,22,1,{hatch:true});
+    T(g,150,86,'GEMMA 3 5:1 CACHE @128K','tiny');BARH(g,36,96,380,22,0.22,{});
+    CH(g,440,56,'SEVERAL ×',{inv:true,w:100});
+    T(g,280,140,'POSITION HANDLING IS PART OF THE SCHEDULE','tiny');
+  });
+  DOCK(g,2,2,'QK-NORM · DUAL ROPE BASES',g=>{
+    B(g,30,36,60,28,'q','');B(g,30,86,60,28,'k','');
+    B(g,116,36,96,28,'RMSNorm','');B(g,116,86,96,28,'RMSNorm','');
+    A(g,90,50,114,50,{});A(g,90,100,114,100,{});
+    PLUS(g,250,75);A(g,212,50,240,64,{elbow:'h'});A(g,212,100,240,86,{elbow:'h'});
+    T(g,250,116,'BOUNDED LOGITS','tiny');
+    CH(g,320,36,'LOCAL BASE 10,000',{w:190});
+    CH(g,320,70,'GLOBAL BASE 1,000,000',{inv:true,w:190});
+    T(g,415,120,'STABILIZES LONG-CONTEXT TRAINING','lbl2');
+  });
+  DOCK(g,3,3,'THE MASKS · THE KEPT PARTS',g=>{
+    MMx(g,36,26,18,6,(r,c)=>c>r?0:(r-c<5?1:0));
+    T(g,90,142,'LOCAL: BAND','tiny');
+    MMx(g,180,26,18,6,(r,c)=>c>r?0:1);
+    T(g,234,142,'GLOBAL: TRIANGLE','tiny');
+    MT(g,420,44,['SANDWICH NORM · GeGLU','TIED EMB · 262K VOCAB','SIGLIP VISION ENCODER'],'lbl2',null,22);
+    CH(g,330,108,'THE NEXT TWO ANSWERS ATTACK O(n²)',{dim:true,w:240});
+  });
+});
+
+def('hybrid',{fig:'08',name:'QWEN3-NEXT / KIMI LINEAR',year:'2025',era:'2025',map:[8,8],spec:'80B/3B · 48B/3B · 3 LINEAR : 1 FULL · 262K–1M CTX · MTP',cap:'Gated delta-rule hybrid at scale.',phases:4},g=>{
+  D(g,1,99,g=>{
+    T(g,135,50,'THE 3:1 PATTERN','lbl');
+    STRIP(g,70,66,130,rep([{t:'L',label:'GDN / KDA'},{t:'L',label:'GDN / KDA'},{t:'L',label:'GDN / KDA'},{t:'F',label:'FULL'}],4),22,6,{inv:['F']});
+    CH(g,260,80,'3 LINEAR : 1 FULL',{inv:true,w:190});
+    MT(g,390,130,['CHEAP MIXING ×3','ONE EXACT GLOBAL PATH','EVERY FOUR LAYERS'],'lbl2',null,22);
+    CHR(g,260,208,['QWEN3-NEXT 80B/3B'],{});T(g,392,246,'512 EXPERTS · 10 + 1 SHARED','lbl2');
+    CHR(g,260,266,['KIMI LINEAR 48B/3B'],{});T(g,392,304,'FINE-GRAINED MoE · MTP','lbl2');
+  });
+  D(g,4,99,g=>{
+    B(g,260,336,146,72,'QWEN3-NEXT','GQA + σ OUT-GATE');
+    B(g,420,336,150,72,'KIMI LINEAR','MLA',{inv:true});
+    T(g,415,436,'THE FULL LAYER DIFFERS','lbl2');
+    CH(g,260,470,'262K–1M CONTEXT',{w:180});
+  });
+  DOCK(g,1,1,'SHIPPED WITHIN A MONTH',g=>{
+    MT(g,280,50,['THE SAME 3:1 SCHEDULE, TWO GATING RECIPES.','THE EMPIRICAL CLAIM: MATCH OR BEAT FULL ATTENTION','AT THE SAME SIZE — LONG CONTEXT DRAMATICALLY CHEAPER.'],'lbl2',null,22);
+    CH(g,140,116,'WHY THE PATTERN SURVIVED INTO 2026',{inv:true,w:280});
+  });
+  DOCK(g,2,2,'THE DELTA RULE — OVERWRITE',g=>{
+    ['k1','k2','k3','k4'].forEach((k,i)=>{B(g,40+i*80,40,64,44,k,i===2?'OLD → NEW':'v'+(i+1),i===2?{inv:true}:{})});
+    A(g,232,20,232,38,{flow:true,thick:true});T(g,262,20,'WRITE β·k vᵀ','tiny','start');
+    CH(g,382,36,'S ← S(I−βkkᵀ) + βkvᵀ',{inv:true,w:160});
+    MT(g,462,84,['ADDITIVE: SATURATES','DELTA: REPLACES THE','VALUE AT THAT KEY'],'lbl2',null,20);
+    T(g,200,120,'FAST-WEIGHT ASSOCIATIVE MEMORY · A GRADIENT STEP PER WRITE','tiny');
+  });
+  DOCK(g,3,3,'GDN vs KDA — THE DECAY',g=>{
+    T(g,120,24,'GDN: SCALAR α_t','lbl');
+    for(let i=0;i<6;i++)BARH(g,40,36+i*16,170,10,0.55,{});
+    T(g,390,24,'KDA: Diag(α_t) PER CHANNEL','lbl');
+    [0.95,0.3,0.75,0.12,0.9,0.45].forEach((r,i)=>BARH(g,300,36+i*16,170,10,r,{}));
+    T(g,120,142,'ONE FORGET RATE','tiny');T(g,390,142,'LONG-LIVED + FAST CHANNELS','tiny');
+    T(g,250,80,'→','bigtxt').setAttribute('style','font-size:22px');
+  });
+  DOCK(g,4,4,'THE NUMBERS THAT MATTER',g=>{
+    CHR(g,30,34,['−75% KV CACHE','6× DECODE @ 1M'],{inv:true});
+    CH(g,30,68,'MATCHES / BEATS FULL-MLA QUALITY',{w:280});
+    MT(g,420,50,['CHUNKWISE PARALLEL FORM:','WY DELTA FACTORS IN-CHUNK','RECURRENCE BETWEEN CHUNKS'],'lbl2',null,20);
+    T(g,280,132,'NEAR-ATTENTION SPEED ON TENSOR CORES — THAT IS THE TRICK','tiny');
+  });
+});
+
+def('dsa',{fig:'09',name:'DEEPSEEK-V3.2 · DSA',year:'2025',era:'2025',map:[9,9],spec:'671B/37B · LIGHTNING INDEXER · TOP-2,048 · FP8 · 128K',cap:'Learned sparse attention; the cache is still O(n).',phases:3},g=>{
+  const sel=new Set([3,8,13,17,22,27,31,36]);
+  D(g,1,99,g=>{
+    B(g,268,66,64,30,'q_t','',{inv:true});
+    B(g,196,146,208,54,'LIGHTNING INDEXER','ReLU · FP8 · d_h=128');
+    A(g,300,96,300,144,{flow:true});
+    for(let i=0;i<40;i++){const x=30+i*13.5;R(g,x,420,12,26,'ex'+(i%3?'':' on'));if(i%4===0)A(g,300,200,x+6,418,{dim:true})}
+    T(g,300,472,'THE FULL MLA CACHE — EVERY TOKEN STILL STORED','lbl2');
+    T(g,300,516,'I(t,s) = Σ w_j · ReLU( q_j · k_s )','lbl');
+  });
+  D(g,2,99,g=>{
+    sel.forEach(i=>{const x=30+i*13.5;R(g,x,416,12,34,'nr inv');A(g,300,336,x+6,414,{flow:true})});
+    B(g,246,296,108,36,'SOFTMAX','over selected');
+    A(g,300,96,300,294,{dash:true,dim:true});
+    CH(g,392,296,'TOP-2,048',{inv:true,w:120});
+    CH(g,110,536,'READS SHRINK — STORAGE DOES NOT',{w:290});
+  });
+  D(g,3,3,g=>{
+    T(g,300,560,'','lbl2');
+  });
+  DOCK(g,1,1,'A TINY SELECTOR',g=>{
+    CHR(g,26,34,['d_h = 128','FEW HEADS','FP8','ReLU ≥ 0'],{});
+    MT(g,280,94,['QUERY-DEPENDENT WEIGHTS w_j LET EACH QUERY','REWEIGHT THE INDEXER HEADS.'],'lbl2',null,22);
+    T(g,280,136,'SCORES ALL CACHED ENTRIES — CHEAPLY','tiny');
+  });
+  DOCK(g,2,2,'WHAT DSA DOES NOT DO',g=>{
+    MT(g,280,50,['DSA CUTS ATTENTION COMPUTE + MEMORY BANDWIDTH.','THE MLA CACHE STILL HOLDS EVERY TOKEN —','THE MODEL JUST DOES NOT READ ALL OF IT.'],'lbl2',null,22);
+    CH(g,130,116,'WHY V4 NEEDED A SECOND STEP',{inv:true,w:300});
+  });
+  DOCK(g,3,3,'TRAIN THE SELECTOR BY IMITATION',g=>{
+    const p=[.5,.9,.3,.7,.2,.85,.4,.6];
+    p.forEach((v,i)=>{R(g,40+i*30,64-v*40,20,v*40,'frame');R(g,40+i*30,116-v*38,20,v*38,'sl inv')});
+    T(g,150,20,'p — MAIN ATTENTION (DETACHED)','tiny');
+    T(g,150,132,'p̃ = softmax(I) — INDEXER','tiny');
+    CH(g,320,40,'L_I = KL( p ‖ p̃ )',{inv:true,w:180});
+    MT(g,410,92,['DISCRETE TOP-K CANNOT','CARRY THE MAIN LOSS —','SO MATCH THE DISTRIBUTION'],'lbl2',null,20);
+  });
+});
+
+def('nemotron',{fig:'10',name:'NEMOTRON 3',year:'2025–26',era:'2026',map:[10,10],spec:'NANO 31.6B/3.2B · 52L · MAMBA-2 + MoE + GQA · 1M · 25T TOK',cap:'Open Mamba-2 hybrid; LatentMoE; NVFP4.',phases:3},g=>{
+  D(g,1,99,g=>{
+    T(g,135,44,'M-HEAVY HYBRID','lbl');
+    const types=[];for(let i=0;i<24;i++){const t=(i===7||i===15||i===22)?{t:'A',label:'GQA'}:(i%4===3?{t:'E',label:'MoE',hatch:true}:{t:'M',label:'MAMBA-2'});types.push(t)}
+    STRIP(g,70,58,130,types,15,4,{inv:['A']});
+    T(g,135,548,'×52 LAYERS (24 SHOWN)','lbl2');
+    CHR(g,260,72,['MAMBA-2 — LINEAR PREFILL'],{});
+    CHR(g,260,106,['MoE FFN — GRANULAR'],{});
+    CHR(g,260,140,['GQA ×FEW — EXACT ROUTING'],{inv:true});
+    MT(g,400,206,['FIXED-SIZE DECODE STATE','+ A RETRIEVAL PATH','PURE RECURRENCES LACK'],'lbl2',null,22);
+    CHR(g,260,282,['1M CTX · 25T TOKENS'],{});
+    T(g,392,320,'512K + 4K CONTINUED-PRETRAIN MIX','lbl2');
+    CH(g,260,352,'FULLY OPEN RECIPE + DATA',{inv:true,w:240});
+  });
+  D(g,2,2,g=>{
+    CH(g,260,406,'NO POSITIONAL EMBEDDINGS',{inv:true,w:250});
+    MT(g,385,456,['ORDER: RECURRENCE + CAUSAL MASKS','ATTENTION LAYERS ARE NoPE'],'lbl2',null,20);
+    T(g,385,516,'A DATA POINT, NOT A SETTLED ANSWER','tiny');
+  });
+  DOCK(g,1,1,'NANO 30B-A3B — THE CONCRETE CONFIG',g=>{
+    CHR(g,26,30,['52L · W2,688','32Q / 2KV','STATE 128'],{});
+    CHR(g,26,62,['128 EXP / 6 + 2','EXPERT W1,856','SqReLU FFN'],{});
+    MT(g,280,116,['σ-GATED MLP ROUTER · RMSNorm · NO BIASES · NO DROPOUT','3.2B ACTIVE (3.6B WITH EMBEDDINGS)'],'lbl2',null,20);
+  });
+  DOCK(g,2,2,'RULER OUT TO 1M',g=>{
+    PA(g,'M40,120 L40,30 M40,120 L250,120',{na:true,dim:true});
+    PA(g,'M46,44 L120,52 L180,96 L244,116',{dash:true,dim:true});
+    PA(g,'M46,40 L120,44 L180,52 L244,60',{thick:true,flow:true});
+    T(g,145,138,'4K → 1M CONTEXT','tiny');
+    T(g,330,44,'— MoE HYBRID: DEGRADES GRACEFULLY','lbl2','start');
+    T(g,330,74,'--- DENSE HYBRID: COLLAPSES','lbl2','start');
+    MT(g,400,112,['“DO WE STILL NEED RoPE?”','NoPE IS NOW A LIVE OPTION'],'lbl2',null,20);
+  });
+  DOCK(g,3,3,'LatentMoE — ROUTE IN A LATENT',g=>{
+    B(g,26,50,64,34,'u','d');A(g,90,67,116,67,{flow:true});
+    B(g,118,50,58,34,'W↓','');A(g,176,67,200,67,{flow:true});
+    B(g,202,54,52,26,'z','ℓ=d/4',{inv:true});A(g,254,67,278,67,{flow:true});
+    EG(g,280,48,4,2,20,16,4,new Set([1,6]));
+    A(g,372,67,398,67,{flow:true});B(g,400,50,58,34,'W↑','');
+    A(g,458,67,484,67,{flow:true});T(g,506,67,'y','lbl');
+    CH(g,26,102,'ALL-TO-ALL ÷4 ⇒ N′=4N · K′=4K',{inv:true,w:270});
+    MT(g,430,108,['SUPER / ULTRA ONLY','NANO = GRANULAR MoE · NVFP4'],'lbl2',null,20);
+  });
+});
+
+def('v4',{fig:'09',name:'DEEPSEEK-V4',year:'2026',era:'2026',map:[9,9],spec:'PRO 1.6T/49B · FLASH 284B/13B · CSA + HCA · mHC · MUON · 1M',cap:'Compress before you select; the Birkhoff residual.',phases:3},g=>{
+  D(g,1,2,g=>{
+    T(g,300,48,'COMPRESSED SPARSE ATTENTION','lbl');
+    for(let i=0;i<24;i++)R(g,40+i*22,86,18,24,'ex on');
+    T(g,300,72,'RAW KV — n ENTRIES','tiny');
+    for(let b=0;b<6;b++){PA(g,`M${44+b*88},114 L${44+b*88},124 L${124+b*88},124 L${124+b*88},114`,{na:true,dim:true});A(g,84+b*88,126,64+b*88,158,{dim:true})}
+    for(let b=0;b<6;b++)R(g,44+b*88,160,40,26,b===1||b===4?'nr inv':'sl');
+    T(g,120,204,'STREAM A — m=4','lbl2','start');
+    for(let b=0;b<6;b++)R(g,88+b*88,224,40,26,'sl');
+    T(g,120,268,'STREAM B — OFFSET m/2 · EACH RAW POSITION IN 2 ENTRIES','lbl2','start');
+    B(g,196,306,208,46,'INDEXER','TOP-k OF n/m');
+    A(g,132,186,250,304,{elbow:'v',flow:true});A(g,352,250,330,304,{elbow:'v',dim:true});
+    B(g,226,392,148,44,'ATTEND SELECTED','SHARED-KV MQA');
+    A(g,300,352,300,390,{flow:true});
+    CH(g,150,470,'CACHE ÷m · INDEXER COST ÷m',{inv:true,w:300});
+    T(g,300,522,'C^a = HW^aKV · Z^a = HW^aZ — LEARNED WEIGHTED WINDOWS','lbl2');
+  });
+  D(g,3,99,g=>{
+    T(g,300,52,'mHC — MANIFOLD-CONSTRAINED HYPER-CONNECTIONS','lbl');
+    [180,240,300,360].forEach((y,i)=>{PA(g,`M40,${y} L560,${y}`,{flow:i<2,na:true});T(g,28,y,'s'+(i+1),'tiny')});
+    B(g,180,150,72,240,'F_l','A→F→C');B(g,390,150,72,240,'F_(l+1)','');
+    const bg=G(g,{transform:'translate(104,214)'});
+    for(let r=0;r<4;r++)for(let c=0;c<4;c++)R(bg,c*13,r*13,11,11,r===c?'sl inv':'sl');
+    T(bg,26,66,'B_l','lbl2');
+    const bg2=G(g,{transform:'translate(314,214)'});
+    for(let r=0;r<4;r++)for(let c=0;c<4;c++)R(bg2,c*13,r*13,11,11,(r+c)%4===0?'sl inv':'sl');
+    T(bg2,26,66,'B_(l+1)','lbl2');
+    CH(g,120,432,'X_(l+1) = B·X_l + C·F( A·X_l )',{inv:true,w:360});
+    MT(g,300,492,['B PROJECTED ONTO THE BIRKHOFF POLYTOPE','DOUBLY STOCHASTIC · ROWS + COLS SUM TO 1'],'lbl2',null,22);
+    T(g,300,536,'NON-EXPANSIVE IN MAX NORM · PRESERVES THE ALL-ONES INVARIANT','tiny');
+  });
+  DOCK(g,1,1,'WHY TWO STREAMS',g=>{
+    MT(g,280,50,['OVERLAPPING WINDOWS: EACH RAW POSITION INFLUENCES','TWO COMPRESSED ENTRIES — NO HARD BOUNDARY ARTIFACTS.','SELECTED ENTRIES: SHARED-KV MQA + GROUPED OUTPUT PROJ.'],'lbl2',null,22);
+    CH(g,140,116,'BOTH INDEXER COST AND CACHE SHRINK ≈ m',{inv:true,w:320});
+  });
+  DOCK(g,2,2,'HCA — THE COARSE GLOBAL SUMMARY',g=>{
+    for(let i=0;i<12;i++)R(g,36+i*18,44,14,20,'ex on');
+    A(g,150,70,150,92,{flow:true});
+    R(g,116,96,68,24,'nr inv');
+    T(g,150,138,'COMPRESS ×16 → ATTEND DENSELY','tiny');
+    CH(g,300,36,'CSA + HCA INTERLEAVED',{w:220});
+    CH(g,300,70,'1M: 27% FLOPs · 10% KV vs V3.2',{inv:true,w:250});
+    T(g,424,122,'EVERY TOKEN GETS A COARSE GLOBAL VIEW','lbl2');
+  });
+  DOCK(g,3,3,'SINKHORN–KNOPP ×20',g=>{
+    const stages=[['RAW LOGITS',.2],['ROW NORMALIZE',.5],['COL NORMALIZE',.8],['DOUBLY STOCH.',1]];
+    stages.forEach((s,i)=>{const x=36+i*136;const gg=G(g,{transform:`translate(${x},34)`});
+      for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=(Math.sin(r*3+c*5+i*2)+1)/2;R(gg,c*14,r*14,12,12,v>0.72?'sl inv':'sl')}
+      T(gg,27,74,s[0],'tiny');if(i<3)A(gg,66,28,120,28,{dim:true})});
+    T(g,280,134,'exp(LOGITS) → ALTERNATE ROW / COL NORMALIZATION — 20 ITERATIONS','tiny');
+  });
+});
+
+def('k3',{fig:'11',name:'KIMI K3',year:'2026',era:'2026',map:[11,11],spec:'2.78T/104.2B · 93L · 896 EXP / 16+2 · LATENT 3,584 · 1M · MM',cap:'Three-axis scaling; depth attention; stable extreme MoE.',phases:4},g=>{
+  D(g,1,1,g=>{
+    [['SEQUENCE',30,'3:1 KDA : GATED MLA','69 + 24 = 93 LAYERS'],['DEPTH',220,'ATTN RESIDUALS','8 BLOCKS × 12 + EMB'],['WIDTH',410,'STABLE LATENTMoE','896 EXP · 16 + 2']].forEach(a=>{
+      R(g,a[1],90,160,300,'frame');T(g,a[1]+80,124,a[0],'bigtxt').setAttribute('style','font-size:20px');
+      T(g,a[1]+80,170,a[2],'lbl');T(g,a[1]+80,196,a[3],'lbl2');
+    });
+    STRIP(g,66,224,88,rep([{t:'L'},{t:'L'},{t:'L'},{t:'F'}],2),16,5,{inv:['F']});
+    const dg=G(g,{transform:'translate(258,224)'});
+    for(let i=0;i<4;i++){R(dg,0,i*26,44,18,'sl');CURVE(dg,46,i*26+9,86,i*20,116,84,{dim:i!==1,flow:i===1})}
+    R(dg,116,74,44,22,'sl inv');
+    EG(g,436,224,7,6,15,13,4,new Set([2,9,16,25,33,40]));
+    CH(g,120,432,'2.78T TOTAL · 104.2B ACTIVE',{inv:true,w:360});
+    T(g,300,492,'93 LAYERS · W7,168 · 1M CTX · 160K VOCAB','lbl');
+    T(g,300,522,'NATIVE MULTIMODAL FROM THE START','lbl2');
+  });
+  D(g,2,2,g=>{
+    T(g,135,50,'SEQUENCE AXIS','lbl');
+    STRIP(g,70,66,130,rep([{t:'L',label:'KDA'},{t:'L',label:'KDA'},{t:'L',label:'KDA'},{t:'F',label:'GATED MLA'}],3),26,6,{inv:['F']});
+    T(g,135,478,'12 OF 93 SHOWN','lbl2');
+    CH(g,260,80,'69 KDA + 24 GATED MLA',{inv:true,w:230});
+    MT(g,390,132,['KDA = CHANNEL-DECAY DELTA RULE','+ FULL-RANK INPUT-DEPENDENT σ-GATE','+ HEAD-WISE RMSNorm'],'lbl2',null,22);
+    CH(g,260,208,'y = W_o[ σ(W_g x) ⊙ RMSNorm(õ) ]',{w:290});
+    MT(g,390,272,['ONLY MLA LAYERS GROW A KV CACHE','KDA LAYERS: FIXED-SIZE STATES','SERVED FROM ONE PAGED POOL'],'lbl2',null,22);
+    CH(g,260,344,'1 DENSE LAYER · 1 MTP LAYER',{w:250});
+  });
+  D(g,3,3,g=>{
+    T(g,300,50,'DEPTH AXIS — ATTENTION RESIDUALS','lbl');
+    const wts=[1.2,1.4,3.4,1.2,4.2,1.4,1.2,2.2];
+    for(let i=0;i<8;i++){const y=84+i*54;B(g,56,y,104,38,i===0?'EMBEDDING':'BLOCK '+(i),'SUM');
+      const p=CURVE(g,160,y+19,290,y+19,398,300,{flow:i===2||i===4});p.setAttribute('style','stroke-width:'+wts[i]+'px')}
+    B(g,400,272,152,60,'LAYER l','pseudo-query w_l',{inv:true});
+    CH(g,368,196,'α = softmax( w_l · RMSNorm(k_i) )',{w:220});
+    T(g,476,366,'RMSNorm KERNEL: NO MAGNITUDE','lbl2');T(g,476,384,'TAKEOVER BY LOUD LAYERS','lbl2');
+    CH(g,368,420,'CONTENT-ADDRESSABLE DEPTH',{inv:true,w:230});
+    T(g,300,536,'A LAYER LOOKS BACK AT LOW-, MID-, HIGH-LEVEL FEATURES','lbl2');
+  });
+  D(g,4,4,g=>{
+    CH(g,40,42,'896 ROUTED · 16 ACTIVE · LATENT 3,584 (d/2) · EXPERT W3,072',{inv:true,w:520});
+    const act=new Set();let s=7;for(let i=0;i<16;i++){act.add(s%896);s+=53}
+    EG(g,40,84,32,28,15,15,2,act);
+    R(g,40,568,542,14,'sl inv');T(g,311,596,'2 SHARED EXPERTS — FULL WIDTH','tiny');
+  });
+  DOCK(g,1,1,'THE 2026 DESIGN LANGUAGE',g=>{
+    MT(g,280,50,['THE PAPER ORGANIZES THE MODEL AROUND THREE AXES.','SEQUENCE, DEPTH, WIDTH — EACH GETS ITS OWN MECHANISM.'],'lbl',null,22);
+    CHR(g,56,102,['≈2.5× SCALING EFFICIENCY vs K2','PER-HEAD MUON'],{inv:true});
+  });
+  DOCK(g,2,2,'SERVING THE TWO STATE TYPES',g=>{
+    BARH(g,36,44,220,20,1,{hatch:true});T(g,146,32,'GROWING KV (24 MLA LAYERS)','tiny');
+    BARH(g,36,96,220,20,0.14,{});T(g,146,84,'FIXED STATES (69 KDA LAYERS)','tiny');
+    MT(g,420,60,['BOTH PACKED INTO ONE','PAGED POOL AT SERVE TIME','MOONViT-V2: 27L · ~0.4B','UP TO 3584×3584 IMAGES'],'lbl2',null,20);
+  });
+  DOCK(g,3,3,'BLOCK AttnRes — THE MEMORY FIX',g=>{
+    CH(g,30,30,'FULL: O(L²d) FLOPs · O(Ld) MEM',{w:270});
+    CH(g,30,64,'BLOCK: O(Nd) MEM · N≈8',{inv:true,w:270});
+    MT(g,420,50,['8 BLOCKS OF 12 LAYERS','+ EMBEDDING = 9 SOURCES','ONLINE SOFTMAX MERGE','INTER + INTRA AT INFERENCE'],'lbl2',null,20);
+    T(g,166,120,'CHEAP ARITHMETIC — MEMORY WAS THE PROBLEM','tiny');
+  });
+  DOCK(g,4,4,'WHAT MAKES 896 EXPERTS TRAINABLE',g=>{
+    PA(g,'M40,110 L70,108 Q110,96 140,60 L160,44',{na:true,thick:true});
+    PA(g,'M160,44 L230,44',{na:true,thick:true,dash:true});
+    PA(g,'M30,44 L240,44',{na:true,dim:true,dash:true});
+    T(g,135,126,'SiTU-GLU: tanh-CAPPED ≤ β1β2 = 100','tiny');
+    CH(g,282,30,'β1=4 · β2=25',{w:130});
+    CH(g,282,62,'RMSNorm BEFORE W↑',{inv:true,w:180});
+    MT(g,430,44,['QUANTILE BALANCING:','HISTOGRAM LOAD →','THRESHOLDS FROM QUANTILES'],'lbl2',null,20);
+    T(g,370,120,'NORMALIZED LATENTMoE FIXES ROUTE-DEPENDENT SCALE','tiny');
+  });
+});
+
+def('qwen4',{fig:'12',name:'QWEN4',year:'DEC 4, 2026',era:'2026',map:[12,12],spec:'35B/3.8B + 20.5B PLE · 3 GDN + 1 QSA · 40L · 1M · MTP · MM',cap:'Block-sparse with no dense layer; PLE. Provisional.',phases:4},g=>{
+  D(g,1,99,g=>{
+    T(g,140,50,'3 GDN + 1 QSA','lbl');
+    STRIP(g,70,66,140,rep([{t:'L',label:'GDN'},{t:'L',label:'GDN'},{t:'L',label:'GDN'},{t:'Q',label:'QSA'}],2),40,8,{inv:['Q']});
+    T(g,140,478,'×10 BLOCKS = 40 LAYERS','lbl2');
+    CH(g,260,80,'NO DENSE QUADRATIC LAYER',{inv:true,w:250});
+    MT(g,390,132,['QWEN3-NEXT: 3 GDN + DENSE ATTN','QWEN4: THE FULL LAYER GOES SPARSE'],'lbl2',null,22);
+    CHR(g,260,196,['35B / 3.8B ACTIVE'],{});
+    CHR(g,260,230,['+20.5B PLE ≈ 55B IN MEMORY'],{});
+    CHR(g,260,264,['256 EXP / 8 + 1 SHARED'],{});
+    CHR(g,260,298,['1M CTX · MTP · NATIVE MM'],{});
+    T(g,390,352,'BLOCK-CAUSAL SELECTION · O(K) PER QUERY','lbl2');
+    T(g,390,376,'CACHE O(n) ONLY ON THE 1-IN-4 QSA LAYER','lbl2');
+  });
+  DOCK(g,1,1,'CLOSING THE 3:1 LOGIC',g=>{
+    MT(g,280,50,['PAY FOR EXACT ATTENTION SPARINGLY — THEN MAKE','THE SPARSE LAYER ITSELF SUB-QUADRATIC.','THE ENDPOINT OF THE 2025 LINEAR + SPARSE ANSWERS.'],'lbl2',null,22);
+    CH(g,140,116,'INCLUDED AS AN ENDPOINT, NOT A PROVEN DESIGN',{dim:true,w:320});
+  });
+  DOCK(g,2,2,'QSA — POOLED BLOCK KEYS',g=>{
+    for(let i=0;i<16;i++)R(g,36+i*26,32,22,20,'ex on');
+    for(let b=0;b<4;b++){PA(g,`M${38+b*104},56 L${38+b*104},64 L${136+b*104},64 L${136+b*104},56`,{na:true,dim:true});A(g,87+b*104,66,87+b*104,82,{dim:true})}
+    [0,1,2,3].forEach(b=>{const inv=b===1||b===3;B(g,50+b*104,84,74,26,'k̂'+(b+1),'',inv?{inv:true}:{})});
+    T(g,240,126,'AvgPool(r) → RMSNorm → TOP-⌈K/r⌉ BLOCKS → EXACT KEYS INSIDE','tiny');
+    CH(g,382,32,'NO LEARNED INDEXER',{w:160});
+    CH(g,382,64,'NO KL LOSS',{inv:true,w:160});
+  });
+  DOCK(g,3,3,'THE GATED 4-STREAM RESIDUAL',g=>{
+    [40,66,92,118].forEach((y,i)=>PA(g,`M36,${y} L300,${y}`,{na:true,flow:i===1}));
+    B(g,140,30,64,100,'F_l','');
+    CH(g,220,26,'σ READ',{w:70,h:18});CH(g,220,116,'σ WRITE',{w:70,h:18});
+    MT(g,420,52,['INPUT-DEPENDENT GATES READ','FROM AND WRITE TO 4 STREAMS','THE QWEN ANALOGUE OF','mHC AND AttnRes'],'lbl2',null,20);
+    T(g,168,142,'THE RESIDUAL IS A DESIGN OBJECT NOW','tiny');
+  });
+  DOCK(g,4,4,'PLE — CAPACITY WITHOUT FLOPS',g=>{
+    R(g,36,34,110,84,'hatchr');T(g,91,132,'N-GRAM LOOKUP TABLES','tiny');
+    for(let i=0;i<3;i++){A(g,146,50+i*24,216,44+i*30,{dash:true});R(g,218,36+i*30,54,18,'sl')}
+    T(g,245,132,'SPARSE INJECT PER LAYER','tiny');
+    T(g,420,30,'COMPUTE 35B','tiny');BARH(g,330,40,180,18,0.64,{});
+    T(g,420,80,'MEMORY ≈55B','tiny');BARH(g,330,90,180,18,1,{hatch:true});
+    const st=G(g,{transform:'translate(430,128) rotate(-4)'});
+    R(st,-64,-12,128,24,'frame dash');T(st,0,1,'8 DAYS OLD','lbl');
+  });
+});
+
+def('lineage',{name:'THE LINEAGE',year:'2019→2026',spec:'12 NODES · SOLID = BLOCK · DASHED = PARTS / IDEAS',cap:'The movement between columns.',phases:2,map:[1,12]},g=>{
+  const N={
+    bart:[40,60,120,'BART','01 · 2019','m-bart'],t5:[210,60,120,'T5','02 · 2019','m-t5'],gpt3:[400,60,158,'GPT-3 (CLOSED)','ICL ⇒ DECODER-ONLY',null],
+    mamba:[30,190,120,'MAMBA','04 · 2023','m-mamba'],llama:[225,190,120,'LLAMA','03 · 2023','m-llama'],mixtral:[420,190,138,'MIXTRAL','05 · 2023','m-mixtral'],
+    ds:[225,320,150,'DEEPSEEK V2/V3','06 · 2024','m-deepseek'],
+    gemma:[30,450,120,'GEMMA 3','07 · 2025','m-gemma'],hyb:[200,450,170,'QWEN3-NEXT / KIMI LIN','08 · 2025','m-hybrid'],dsa:[420,450,138,'V3.2 · DSA','09 · 2025','m-dsa'],
+    nem:[20,580,120,'NEMOTRON 3','10 · 2025–26','m-nemotron'],v4:[165,580,110,'V4','09b · 2026','m-v4'],k3:[300,580,110,'KIMI K3','11 · 2026','m-k3'],qw4:[440,580,120,'QWEN4','12 · 2026','m-qwen4']
+  };
+  D(g,1,99,g=>{
+    const edge=(a,b,o)=>{const A1=N[a],B1=N[b];o=o||{};
+      if(Math.abs(A1[1]-B1[1])<10){A(g,A1[0]+A1[2]+2,A1[1]+20,B1[0]-2,B1[1]+20,o)}
+      else{CURVE(g,A1[0]+A1[2]/2,A1[1]+42,(A1[0]+B1[0])/2+60,(A1[1]+B1[1])/2+40,B1[0]+B1[2]/2,B1[1]-2,o)}};
+    edge('llama','mixtral',{flow:true});edge('llama','ds',{flow:true});edge('mixtral','ds',{});
+    edge('llama','gemma',{});edge('llama','hyb',{flow:true});edge('mamba','hyb',{});edge('mamba','nem',{});
+    edge('ds','dsa',{flow:true});edge('ds','k3',{flow:true});edge('ds','v4',{});
+    edge('hyb','k3',{});edge('hyb','qw4',{flow:true});edge('dsa','v4',{});
+    for(const k in N){const n=N[k];const gg=B(g,n[0],n[1],n[2],42,n[3],n[4],k==='gpt3'?{ghost:true}:{});
+      if(n[5]){gg.setAttribute('data-jump',n[5]);const t=E('title');t.textContent='Jump to '+n[3];gg.append(t)}}
+    T(g,300,668,'CLICK A NODE TO JUMP · THE HUB IS THE BLOCK, NOT THE BIGGEST MODEL','lbl2');
+  });
+  D(g,2,99,g=>{
+    CURVE(g,270,102,250,150,285,188,{dash:true,flow:true});
+    T(g,206,150,'RMSNorm · REL-BIAS','tiny','end');
+    A(g,160,81,208,81,{dash:true,flow:true});T(g,184,68,'SPANS','tiny');
+    CURVE(g,479,102,420,150,330,188,{dash:true,flow:true});T(g,452,150,'ICL','tiny','start');
+    CURVE(g,489,492,470,540,500,578,{dash:true,flow:true});T(g,522,540,'SPARSE IDEA','tiny','start');
+    CH(g,120,632,'PARTS OUTLIVE SHAPES',{inv:true,w:220});
+  });
+});
+
+def('synthesis',{fig:'∑',name:'FIVE MOVES',year:'SYNTHESIS',era:'SYN',spec:'CACHE · WIDTH · MIXING · DEPTH · THE REST',cap:'A budget allocation problem, solved per scale.',phases:6},g=>{
+  const vals=[[.406,.406],[11,11],[65,65],[2.8,2.8],[46.7,12.9],[671,37],[27,27],[80,3],[1600,49],[31.6,3.2],[2780,104],[55,3.8]];
+  const names=['01','02','03','04','05','06','07','08','09','10','11','12'];
+  D(g,1,1,g=>drawBars(g,false));D(g,3,3,g=>drawBars(g,true));
+  function drawBars(g,ratios){
+    T(g,300,52,'CAPACITY (OUTLINE) vs COMPUTE (SOLID) — LOG SCALE','lbl');
+    [1,10,100,1000].forEach(v=>{const y=500-(Math.log10(v)+1)*88;PA(g,`M36,${y} L570,${y}`,{na:true,dim:true,dash:true});T(g,26,y,v>=1000?'1T':v+'B','tiny','end')});
+    vals.forEach((v,i)=>{const x=44+i*45;const ht=(Math.log10(v[0])+1)*88,ha=(Math.log10(v[1])+1)*88;
+      R(g,x,500-ht,30,ht,'frame');const f=R(g,x,500-ha,30,ha,'grow');f.setAttribute('style','fill:#f2efe7');
+      T(g,x+15,516,names[i],'lbl2');
+      if(ratios&&v[1]<v[0]){const pct=(100*v[1]/v[0]);T(g,x+15,486-ht,pct.toFixed(pct<10?1:0)+'%','tiny')}});
+    if(ratios){CH(g,140,560,'THE OPEN FRONTIER RUNS AT 3–4% ACTIVE',{inv:true,w:320});
+      T(g,300,610,'MOVE 2 — SPARSIFY WIDTH: CAPACITY IN MEMORY ≠ COMPUTE PER TOKEN','lbl2');
+      T(g,300,648,'THE LIMIT IS ROUTING, COMMUNICATION, STABILITY — NOT ARITHMETIC','tiny');}
+    else{T(g,300,560,'MOVE 0 — READ THE TWELVE AS ONE SEQUENCE','lbl2');
+      T(g,300,600,'FIVE RECURRING MOVES, EACH UNDER A TIGHTER BUDGET','lbl');
+      CHR(g,86,632,['CACHE','WIDTH','MIXING','DEPTH','THE REST'],{});}
+  }
+  D(g,2,2,g=>{
+    T(g,300,52,'MOVE 1 — COMPRESS THE CACHE','lbl');
+    const rows=[['MHA — 2·n·h·d_h·ℓ',1,true],['GQA — SHARE KV HEADS ÷g',.56,true],['MLA — n·(d_c + d_h^R)',.22,true],['DSA — READ TOP-k ONLY',.13,true],['CSA — COMPRESS ÷m FIRST',.07,false],['HYBRID — O(1) STATE ON 3/4 LAYERS',.03,false]];
+    rows.forEach((r,i)=>{const y=96+i*76;T(g,180,y,r[0],'lbl2','start');BARH(g,40,y+12,480,26,r[1],{hatch:r[2]});});
+    CH(g,120,586,'EVERY STEP KEEPS THE LAST INSIGHT, ATTACKS THE NEXT COST TERM',{inv:true,w:420});
+    T(g,300,648,'THE SINGLE MOST CONSISTENT TREND IN THE LIST','lbl2');
+  });
+  D(g,4,4,g=>{
+    T(g,300,52,'MOVE 3 — HYBRIDIZE TOKEN MIXING','lbl');
+    const cols=[['GEMMA 3',rep([{t:'L'},{t:'L'},{t:'L'},{t:'L'},{t:'L'},{t:'G'}],2),'5 LOCAL : 1 GLOBAL'],['GDN / KDA',rep([{t:'L'},{t:'L'},{t:'L'},{t:'F'}],3),'3 LINEAR : 1 FULL'],['NEMOTRON',rep([{t:'M'},{t:'M'},{t:'E'},{t:'M'},{t:'A'},{t:'M'}],2),'M-HEAVY + FEW GQA'],['QWEN4',rep([{t:'L'},{t:'L'},{t:'L'},{t:'Q'}],3),'3 GDN : 1 SPARSE']];
+    cols.forEach((c,i)=>{const x=48+i*136;T(g,x+45,96,c[0],'lbl');STRIP(g,x,116,90,c[1],22,6,{inv:['G','F','A','Q']});T(g,x+45,486,c[2],'tiny')});
+    CH(g,110,540,'PAY FOR EXACT ATTENTION SPARINGLY',{inv:true,w:380});
+    T(g,300,600,'THE LAYER TYPE DIFFERS — THE SCHEDULE IS THE SAME IDEA','lbl2');
+    T(g,300,640,'THE RATIO IS EMPIRICAL, NOT DERIVED','tiny');
+  });
+  D(g,5,5,g=>{
+    T(g,300,52,'MOVE 4 — ENGINEER DEPTH','lbl');
+    R(g,30,96,160,330,'frame');T(g,110,124,'SINGLE STREAM','lbl');
+    PA(g,'M110,160 L110,392',{na:true,flow:true});[190,250,310,370].forEach(y=>PLUS(g,110,y,10));
+    T(g,110,446,'AN RNN-LIKE BOTTLENECK','tiny');
+    R(g,220,96,160,330,'frame');T(g,300,124,'mHC — 4 STREAMS','lbl');
+    [180,230,280,330].forEach(y=>PA(g,`M240,${y} L360,${y}`,{na:true,flow:true}));
+    const mg=G(g,{transform:'translate(276,352)'});for(let r=0;r<4;r++)for(let c=0;c<4;c++)R(mg,c*13,r*13,11,11,r===c?'sl inv':'sl');
+    T(g,300,446,'DOUBLY STOCHASTIC MIXING','tiny');
+    R(g,410,96,160,330,'frame');T(g,490,124,'AttnRes / GATED','lbl');
+    for(let i=0;i<4;i++){R(g,430,168+i*44,40,20,'sl');CURVE(g,472,178+i*44,510,180+i*30,536,330,{dim:i!==2,flow:i===2})}
+    R(g,520,320,40,24,'sl inv');
+    T(g,490,446,'CONTENT-ADDRESSABLE','tiny');
+    CH(g,110,540,'THE RESIDUAL CONNECTION — UNCHANGED SINCE 2015 — IS NOW A DESIGN OBJECT',{inv:true,w:440});
+    T(g,300,606,'IF THE NEXT FORK IS NOT ATTENTION OR SPARSITY, IT IS PROBABLY HERE','lbl2');
+  });
+  D(g,6,6,g=>{
+    T(g,300,52,'MOVE 5 — UNIFY THE REST','lbl');
+    T(g,160,100,'WHAT DIED','bigtxt').setAttribute('style','font-size:20px');
+    T(g,440,100,'WHAT SURVIVED','bigtxt').setAttribute('style','font-size:20px');
+    const dead=['ABSOLUTE POS EMBEDDINGS','LINEAR-LAYER BIASES','POST-NORM','COARSE TOP-2 MoE','PURE SSM FRONTIER','ENC–DEC FRONTIER'];
+    const live=['RMSNorm','RoPE · REL-BIAS · NoPE','SwiGLU → SiTU-GLU','FINE + LATENT EXPERTS','HYBRID SCHEDULES','MTP · 1M CTX · NATIVE MM'];
+    dead.forEach((s,i)=>{const c=CH(g,52,132+i*44,s,{dim:true,w:216});c.querySelector('text').setAttribute('class','lbl strike')});
+    live.forEach((s,i)=>CH(g,332,132+i*44,s,{inv:true,w:216}));
+    CH(g,120,428,'NO SINGLE PAPER KILLED THEM — CHEAPER MECHANISMS DID THE SAME JOB',{w:420});
+    T(g,300,492,'UNRESOLVED: RECALL GAPS · ROUTING THEORY · 1M EVALUATION','lbl2');
+    CH(g,140,528,'THE ARCHITECTURE HAS MOVED FASTER THAN THE BENCHMARKS',{inv:true,w:380});
+    T(g,300,600,'RULER AND NEEDLE TESTS DO NOT CAPTURE USING A MILLION TOKENS','lbl2');
+  });
+});
+
+def('coda',{fig:'∎',name:'THE PORTFOLIO',year:'DEC 2026',era:'SYN',spec:'WHERE DOES THE NEXT UNIT OF CAPACITY GO?',cap:'Not a winner — a portfolio.',phases:2},g=>{
+  D(g,1,1,g=>{
+    T(g,300,48,'THE LATE-2026 FRONTIER BLOCK — EVERY PART HAS AN ANCESTOR','lbl');
+    R(g,200,120,200,340,'frame');
+    STRIP(g,220,140,160,[{t:'L',label:'GDN / KDA'},{t:'L',label:'GDN / KDA'},{t:'L',label:'GDN / KDA'},{t:'Q',label:'SPARSE GLOBAL'}],40,10,{inv:['Q']});
+    R(g,220,352,160,44,'sl inv');T(g,300,370,'LATENT MoE ×896','lbl').setAttribute('style','fill:#0b0b0a');T(g,300,386,'16 ACTIVE + 2 SHARED','tiny').setAttribute('style','fill:#26241f');
+    R(g,220,406,160,34,'hatchr');T(g,300,424,'COMPRESSED CACHE','lbl');
+    CH(g,214,76,'NATIVE VISION + MTP DRAFTER',{inv:true,w:232});
+    A(g,300,100,300,118,{flow:true});
+    const ann=(x,y,s,sub,tx,ty,anchor)=>{T(g,x,y,s,'lbl',anchor);T(g,x,y+18,sub,'lbl2',anchor);PA(g,`M${x},${y+28} L${tx},${ty}`,{na:true,dim:true,dash:true})};
+    ann(30,160,'RECURRENCE','← MAMBA → GDN/KDA',198,180,'start');
+    ann(30,260,'SPARSE ATTN','← DSA → CSA → QSA',198,300,'start');
+    ann(30,360,'EXPERTS','← MIXTRAL → K3',198,374,'start');
+    ann(570,160,'MULTI-STREAM','← mHC / AttnRes',402,200,'end');
+    ann(570,260,'1M CONTEXT','← THE 2025 PROBLEM',402,300,'end');
+    ann(570,360,'PLE LOOKUP','← QWEN4 · NOT FLOPS',402,420,'end');
+    CH(g,120,502,'THREE LINEAR + ONE SPARSE GLOBAL · A COMPRESSED CACHE · A GATED RESIDUAL',{w:440});
+    T(g,300,560,'THE FRONTIER DOES NOT CHOOSE ONE ANSWER','lbl');
+    T(g,300,600,'IT CHOOSES A PORTFOLIO','bigtxt').setAttribute('style','font-size:24px');
+  });
+  D(g,2,2,g=>{
+    MT(g,300,80,['GIVEN A FIXED INFERENCE BUDGET,','WHERE SHOULD THE NEXT UNIT OF CAPACITY GO?'],'bigtxt',null,34).setAttribute('style','font-size:21px');
+    const rows=[['KV CACHE — ATTEND EXACTLY','MLA · DSA · CSA',.8,true],['EXPERTS — SPARSIFY THE FFN','MIXTRAL → KIMI K3',.95,false],['RECURRENCE — MAKE LAYERS LINEAR','MAMBA → QWEN4',.7,false],['DEPTH — LAYERS ATTEND OVER LAYERS','mHC · AttnRes · GATES',.45,false]];
+    rows.forEach((r,i)=>{const y=160+i*96;T(g,40,y,r[0],'lbl','start');T(g,560,y,r[1],'lbl2','end');BARH(g,40,y+14,520,30,r[2],{hatch:r[3]})});
+    CH(g,160,556,'A PORTFOLIO, NOT A WINNER',{inv:true,w:280});
+    T(g,300,614,'THE NEXT ENTRY = A NEW ANSWER TO THE SAME QUESTION:','lbl2');
+    T(g,300,646,'WHICH PART OF THE BUDGET WAS WASTED, AND WHAT REPLACES IT?','lbl');
+  });
+});
+
+/* ============================================================
+   BUILD + ENGINE
+   ============================================================ */
+const scenesRoot=$('scenes');
+order.forEach(id=>{
+  const d=defs[id];
+  const g=E('g',{'class':'scene',id:'sc-'+id});
+  if(d.fig&&d.fig!=='—'){const gn=E('text',{x:576,y:118,'class':'gnum','text-anchor':'end'},d.fig);g.append(gn)}
+  d.build(g);
+  g.querySelectorAll('.d').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,6)));
+  scenesRoot.append(g);d.el=g;
+});
+
+const MODELS=[
+  ['01','BART','2019','406M','Denoising seq2seq; text infilling','m-bart'],
+  ['02','T5','2019','11B','Text-to-text unification; span corruption','m-t5'],
+  ['03','LLaMA','2023','7B–65B','The open block standard','m-llama'],
+  ['04','Mamba','2023','130M–2.8B','First credible non-attention LLM layer','m-mamba'],
+  ['05','Mixtral 8×7B','2023','46.7B / 12.9B','Open sparse MoE','m-mixtral'],
+  ['06','DeepSeek-V2/V3','2024','671B / 37B','MLA + fine-grained MoE + MTP: the template','m-deepseek'],
+  ['07','Gemma 3','2025','1B–27B','Local/global schedule; QK-norm at open scale','m-gemma'],
+  ['08','Qwen3-Next / Kimi Linear','2025','80B/3B · 48B/3B','Gated delta-rule hybrid at scale','m-hybrid'],
+  ['09','DeepSeek-V3.2 / V4','2025–26','671B/37B · 1.6T/49B','Learned sparse attention; compression; mHC','m-dsa'],
+  ['10','Nemotron 3','2025–26','31.6B / 3.2B','Open Mamba-2 hybrid; LatentMoE; NVFP4','m-nemotron'],
+  ['11','Kimi K3','2026','2.78T / 104B','Three-axis scaling; depth attention','m-k3'],
+  ['12','Qwen4','2026','35B/3.8B + PLE','Block-sparse, no dense layer; PLE','m-qwen4']
+];
+const mm=$('minimap');
+MODELS.forEach(m=>{const b=document.createElement('button');b.textContent=m[0];b.title=m[1]+' — '+m[4];b.setAttribute('aria-label','Jump to '+m[1]);b.addEventListener('click',()=>jump(m[5]));mm.append(b)});
+const mmBtns=[...mm.children];
+const idxList=$('idxList');
+MODELS.forEach(m=>{const r=document.createElement('button');r.className='idx-row';r.innerHTML=`<span class="ir-n">${m[0]}</span><span class="ir-name">${m[1]}</span><span class="ir-year">${m[2]}</span><span class="ir-par">${m[3]}</span><span class="ir-note">${m[4]}</span>`;r.addEventListener('click',()=>{closeIndex();jump(m[5])});idxList.append(r)});
+
+/* scramble title */
+function scramble(el,txt){
+  if(el._raf)cancelAnimationFrame(el._raf);
+  const chars='█▓▒░<>/*#';let f=0;const total=Math.max(10,txt.length+5);
+  (function step(){f++;const reveal=Math.floor((f/total)*txt.length);let out='';
+    for(let i=0;i<txt.length;i++)out+=i<reveal?txt[i]:(txt[i]===' '?' ':chars[(Math.random()*chars.length)|0]);
+    el.textContent=out;
+    if(reveal<txt.length)el._raf=requestAnimationFrame(step);else el._raf=null;
+  })();
+}
+
+/* audio — tiny mechanical ticks tied to visible morphs */
+let AC=null,master=null,muted=false;
+try{muted=localStorage.getItem('tmod-snd')==='0'}catch(e){}
+function ensureAC(){
+  if(!AC){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    AC=new Ctx();master=AC.createGain();master.gain.value=muted?0:0.9;master.connect(AC.destination);}catch(e){AC=null}}
+  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
+}
+function blip(f0,f1,dur,type,vol){
+  if(!AC||muted||AC.state!=='running')return;
+  try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.03);}catch(e){}
+}
+const sceneTick=()=>{blip(520,130,0.09,'square',0.05);blip(96,58,0.12,'triangle',0.06)};
+const phaseTick=()=>blip(880,640,0.045,'sine',0.035);
+['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,ensureAC,{once:true,passive:true}));
+const sndBtn=$('sndBtn');
+function paintSnd(){sndBtn.textContent=muted?'SND ○ OFF':'SND ● ON';sndBtn.setAttribute('aria-pressed',String(!muted))}
+paintSnd();
+sndBtn.addEventListener('click',()=>{ensureAC();muted=!muted;if(master)master.gain.value=muted?0:0.9;try{localStorage.setItem('tmod-snd',muted?'0':'1')}catch(e){}paintSnd();if(!muted)setTimeout(phaseTick,40)});
+
+/* state */
+let cur={scene:null,phase:0};
+const svg=$('svg');
+function show(id,ph,title){
+  const d=defs[id];if(!d)return;
+  ph=Math.max(1,Math.min(ph||1,d.phases));
+  if(cur.scene===id&&cur.phase===ph){if(title)$('shTitle').textContent=title;return}
+  const sceneChanged=cur.scene!==id;
+  if(sceneChanged){
+    if(cur.scene&&defs[cur.scene])defs[cur.scene].el.classList.remove('active');
+    d.el.classList.add('active');
+    scramble($('shName'),d.name);
+    $('shFig').textContent='FIG.'+d.fig;$('shYear').textContent=d.year;
+    $('shSpec').textContent=d.spec;$('shCap').textContent=d.cap;
+    $('navFig').textContent='FIG.'+d.fig;
+    svg.setAttribute('aria-label',d.name+' — live architecture diagram');
+    const dots=$('shDots');dots.innerHTML='';for(let i=0;i<d.phases;i++)dots.append(document.createElement('i'));
+    document.querySelectorAll('.era-links a').forEach(a=>a.classList.toggle('on',a.dataset.era===d.era));
+    mmBtns.forEach((b,i)=>{const n=i+1;b.classList.toggle('cur',d.fig===String(n).padStart(2,'0'));
+      b.classList.toggle('range',!!(d.map&&n>=d.map[0]&&n<=d.map[1]&&d.fig!==String(n).padStart(2,'0')))});
+    sceneTick();
+  }else phaseTick();
+  d.el.querySelectorAll('.d').forEach(el=>{
+    const mn=+el.getAttribute('data-min'),mx=+el.getAttribute('data-max');
+    el.classList.toggle('on',ph>=mn&&ph<=mx);
+  });
+  $('shPhase').textContent='PHASE '+ph+'/'+d.phases;
+  [...$('shDots').children].forEach((el,i)=>el.classList.toggle('on',i<ph));
+  if(title)$('shTitle').textContent=title;
+  cur={scene:id,phase:ph};
+}
+
+/* steps + scroll engine */
+const steps=[...document.querySelectorAll('[data-scene]')].map(el=>({el,scene:el.dataset.scene,ph:+(el.dataset.phase||1),title:el.dataset.title||''}));
+let stepTops=[],mobile=false,navH=56,panelH=0,activeStepEl=null;
+function measure(){
+  mobile=matchMedia('(max-width:980px)').matches;
+  navH=document.querySelector('.nav').offsetHeight;
+  panelH=mobile?$('stageCol').offsetHeight:0;
+  svg.setAttribute('viewBox',mobile?'10 10 580 706':'0 0 600 720');
+  stepTops=steps.map(s=>s.el.getBoundingClientRect().top+window.scrollY);
+}
+function setActiveStep(el){if(activeStepEl===el)return;if(activeStepEl)activeStepEl.classList.remove('active');activeStepEl=el;if(el)el.classList.add('active')}
+const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+function update(){
+  const y=window.scrollY,vh=window.innerHeight;
+  const line=mobile?navH+panelH+(vh-navH-panelH)*0.35:vh*0.5;
+  const target=y+line;
+  let lo=0,hi=steps.length-1,idx=-1;
+  while(lo<=hi){const m=(lo+hi)>>1;if(stepTops[m]<=target){idx=m;lo=m+1}else hi=m-1}
+  if(idx>=0){const s=steps[idx];show(s.scene,s.ph,s.title);setActiveStep(s.el)}
+  else{show('overture',1,'TWO PAPERS, ONE QUESTION');setActiveStep(null)}
+  const max=document.documentElement.scrollHeight-vh;
+  const p=max>0?Math.min(1,Math.max(0,y/max)):0;
+  $('prog').style.width=(p*100)+'%';
+  $('navPct').textContent=String(Math.round(p*100)).padStart(2,'0')+'%';
+}
+let ticking=false;
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking=false;update()})}},{passive:true});
+let rT=null;
+addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{measure();update()},150)});
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:0.08});
+document.querySelectorAll('.rev').forEach(el=>io.observe(el));
+
+/* jumps */
+function jump(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:smooth,block:'start'})}
+document.querySelectorAll('table.spec tr[data-jump]').forEach(tr=>{tr.title='Jump to entry';tr.addEventListener('click',()=>jump(tr.dataset.jump))});
+svg.addEventListener('click',e=>{const t=e.target.closest('[data-jump]');if(t)jump(t.getAttribute('data-jump'))});
+
+/* index overlay */
+const idx=$('idx');let idxOpen=false;
+function openIndex(){idxOpen=true;idx.classList.add('open');document.body.classList.add('lock');$('idxClose').focus()}
+function closeIndex(){if(!idxOpen)return;idxOpen=false;idx.classList.remove('open');if(!$('stageCol').classList.contains('expanded'))document.body.classList.remove('lock');$('idxBtn').focus()}
+$('idxBtn').addEventListener('click',()=>idxOpen?closeIndex():openIndex());
+$('heroIdx').addEventListener('click',openIndex);
+$('idxClose').addEventListener('click',closeIndex);
+
+/* expand diagram */
+const stageCol=$('stageCol'),expBtn=$('expandBtn');
+function collapse(){if(!stageCol.classList.contains('expanded'))return;stageCol.classList.remove('expanded');expBtn.textContent='⤢';expBtn.setAttribute('aria-expanded','false');if(!idxOpen)document.body.classList.remove('lock');measure();update()}
+expBtn.addEventListener('click',()=>{
+  const on=stageCol.classList.toggle('expanded');
+  expBtn.textContent=on?'✕':'⤢';expBtn.setAttribute('aria-expanded',String(on));
+  document.body.classList.toggle('lock',on||idxOpen);
+  if(on)svg.setAttribute('viewBox','0 0 600 720');else measure();
+});
+
+/* keyboard */
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==='escape'){if(idxOpen)closeIndex();else collapse()}
+  else if(k==='m')sndBtn.click();
+  else if(k==='i'){idxOpen?closeIndex():openIndex()}
+  else if(k==='n'||k==='p'){
+    const fig=parseInt(defs[cur.scene]?defs[cur.scene].fig:'',10);
+    let i=isNaN(fig)?-1:fig-1;
+    i=k==='n'?Math.min(11,i+1):Math.max(0,i<0?0:i-1);
+    jump(MODELS[i][5]);
+  }
+});
+
+/* marquee */
+const mqNames='BART · T5 · LLAMA · MAMBA · MIXTRAL · DEEPSEEK-V2/V3 · GEMMA 3 · QWEN3-NEXT · KIMI LINEAR · DEEPSEEK-V3.2 · NEMOTRON 3 · DEEPSEEK-V4 · KIMI K3 · QWEN4 · ';
+$('mqTrack').innerHTML='<span>'+mqNames.repeat(2)+'</span><span>'+mqNames.repeat(2)+'</span>';
+
+/* hero live stats */
+$('hmScenes').textContent=String(order.length);
+$('hmPhases').textContent=String(steps.length);
+const words=($('article').textContent.match(/\S+/g)||[]).length;
+$('hmWords').textContent=(Math.round(words/100)/10).toFixed(1)+'K';
+$('hmMin').textContent=String(Math.max(1,Math.round(words/220)));
+
+/* KaTeX + fonts */
+window.__renderMath=function(){
+  try{
+    if(window.renderMathInElement)renderMathInElement($('article'),{
+      delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+      throwOnError:false,
+      ignoredTags:['script','noscript','style','textarea','pre','code','option']
+    });
+  }catch(e){}
+  measure();update();
+};
+if(window.katex&&window.renderMathInElement)window.__renderMath();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{measure();update()});
+addEventListener('load',()=>{measure();update()});
+
+/* init */
+measure();update();
+show('overture',1,'TWO PAPERS, ONE QUESTION');
+})();
+</script>
+</body>
+</html>

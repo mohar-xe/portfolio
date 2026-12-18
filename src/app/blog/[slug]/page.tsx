@@ -50,6 +50,16 @@ export default async function PostPage({
   const post = getPost(slug);
   if (!post) notFound();
 
+  if (post.embed) {
+    return (
+      <iframe
+        src={post.embed}
+        title={post.title}
+        className="fixed inset-0 h-dvh w-screen border-0"
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <main className="flex-1 max-w-[680px] w-full mx-auto px-5 sm:px-8 md:px-10 py-16 sm:py-20 md:py-24">

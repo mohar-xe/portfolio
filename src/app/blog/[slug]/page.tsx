@@ -6,7 +6,6 @@ import remarkGfm from "remark-gfm";
 import { getPost, posts } from "@/lib/blog-data";
 import Mermaid from "@/components/Mermaid";
 import NavBar from "@/components/NavBar";
-import SiteFooter from "@/components/SiteFooter";
 
 export function generateStaticParams() {
   return posts.length > 0
@@ -137,8 +136,6 @@ export default async function PostPage({
           </ReactMarkdown>
         </div>
       </main>
-
-      <SiteFooter />
       <NavBar />
     </div>
   );

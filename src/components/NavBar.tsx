@@ -61,19 +61,6 @@ export default function NavBar() {
       aria-label="Section navigation"
       className="fixed inset-x-0 top-0 z-50 flex h-[var(--nav-h)] items-center gap-3 border-b-2 border-foreground bg-foreground px-3 text-background sm:gap-5 sm:px-6"
     >
-      <a
-        href="/"
-        aria-label="Mohar Das — home"
-        className="flex flex-none items-center gap-2.5 no-underline"
-      >
-        <b className="bg-background px-2 py-0.5 font-mono text-[0.82rem] font-bold tracking-wide text-foreground">
-          MD
-        </b>
-        <span className="hidden font-mono text-[0.6rem] font-semibold uppercase tracking-[0.18em] sm:inline">
-          Mohar Das
-        </span>
-      </a>
-
       <ul className="ml-auto flex items-center gap-0.5">
         {links.map((link) => {
           const isActive = active === link.id;

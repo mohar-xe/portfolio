@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import AtomizerViewer from "@/components/AtomizerViewer";
 import NavBar from "@/components/NavBar";
-import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "paragraphs to atomic facts | mohar@portfolio",
@@ -43,8 +42,6 @@ export default function LegalAtomizerPage() {
 
         <AtomizerViewer />
       </main>
-
-      <SiteFooter width="max-w-[1200px]" />
       <NavBar />
     </div>
   );

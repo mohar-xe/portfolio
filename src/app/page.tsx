@@ -9,7 +9,6 @@ import {
 import NavBar from "@/components/NavBar";
 import ContactLinks from "@/components/ContactLinks";
 import ProjectSlider from "@/components/ProjectSlider";
-import SiteFooter from "@/components/SiteFooter";
 import { posts } from "@/lib/blog-data";
 
 const marqueeItems = [
@@ -314,8 +313,6 @@ export default function Home() {
           ))}
         </div>
       </main>
-
-      <SiteFooter />
       <NavBar />
     </div>
   );

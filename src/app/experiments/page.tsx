@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { experiments } from "@/lib/experiments-registry";
 import NavBar from "@/components/NavBar";
-import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "experiments | mohar@portfolio",
@@ -57,8 +56,6 @@ export default function ExperimentsPage() {
           </div>
         )}
       </main>
-
-      <SiteFooter width="max-w-[1200px]" />
       <NavBar />
     </div>
   );

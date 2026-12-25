@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { posts } from "@/lib/blog-data";
 import NavBar from "@/components/NavBar";
-import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "blog | mohar@portfolio",
@@ -64,8 +63,6 @@ export default function BlogPage() {
           </div>
         )}
       </main>
-
-      <SiteFooter />
       <NavBar />
     </div>
   );

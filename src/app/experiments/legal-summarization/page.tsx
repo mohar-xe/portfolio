@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { experiments } from "@/lib/experiment-data";
 import ExperimentViewer from "@/components/ExperimentViewer";
 import NavBar from "@/components/NavBar";
-import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "legal summarization en→hi | mohar@portfolio",
@@ -52,8 +51,6 @@ export default function LegalSummarizationPage() {
 
         <ExperimentViewer data={experiments} />
       </main>
-
-      <SiteFooter width="max-w-[1200px]" />
       <NavBar />
     </div>
   );
